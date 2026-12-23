@@ -5,6 +5,7 @@
 // Then run `npm run mockup` and `npm run dev` in two terminals, and:
 //   npm run compare                    the menu only
 //   npm run compare -- hero 0 0.2 1    a section, at these points of its own scroll
+//   npm run compare -- page=finlix 0 1   the page of one project
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
@@ -13,6 +14,7 @@ const MOCKUP = process.env.MOCKUP ?? 'http://localhost:5174/';
 const SIZES = [[1440, 810], [1000, 760], [390, 844]];
 const OUT = new URL('./output/', import.meta.url);
 const [section, ...points] = process.argv.slice(2);
+const detail = section?.startsWith('page=') ? section.slice(5) : null;
 
 // The mockup asks Google for its fonts. Give it the site's own files so both use the same letters.
 const face = async (family, folder, weight) => {
@@ -49,9 +51,10 @@ const open = async (browser, url, width, height) => {
   page.on('pageerror', (e) => console.log(`  error on ${url}: ${e.message}`));
   await page.route('**/fonts.googleapis.com/**', (r) => r.fulfill({ body: fonts, contentType: 'text/css' }));
   await page.addInitScript(freeze);
-  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.goto(detail ? `${url}#${detail}` : url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
+  await page.mouse.move(width * 0.6, height * 0.3); // the butterfly follows, in the same place on both
   await page.evaluate(() => window.__run(3000));
   return page;
 };
@@ -85,9 +88,12 @@ for (const [width, height] of SIZES) {
       if (section) {
         await page.evaluate(([id, at]) => {
           const e = document.getElementById(id);
+          if (!e) return document.getElementById('det').scrollTo({ top: document.getElementById('det').scrollHeight * at, behavior: 'instant' });
           scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * at, behavior: 'instant' });
         }, [section, Number(point)]);
-        await page.evaluate(() => window.__run(2500));
+        await page.evaluate(() => window.__run(500));
+        await page.waitForTimeout(700); // pictures that are only fetched once they are needed
+        await page.evaluate(() => window.__run(2000));
         // The progress line in the menu depends on how long the whole page is, so it is left out.
         shots.push(await page.screenshot({ style: '#bar{visibility:hidden}' }));
       } else shots.push(await page.locator('.nav').screenshot({ style: 'canvas,.vg,main,footer{display:none!important}' }));

@@ -11,16 +11,15 @@ const LAYERS = [
   { image: load('mid'), speed: 0.3 },
   { image: load('near'), speed: 0.62 },
 ];
-const CAMERA = 120;
 
 /** Where the shiba stands: the middle of the floor. */
 export const hallSpot = () => ({
   x: view.w * 0.5,
   y: view.h * (small() ? 0.975 : 0.93),
-  size: small() ? 54 : Math.min(150, view.h * 0.172),
+  size: small() ? Math.min(54, view.h * 0.064) : Math.min(150, view.h * 0.172),
 });
 
-function paint(c: CanvasRenderingContext2D, time: number) {
+function paint(c: CanvasRenderingContext2D, time: number, camera: number) {
   const { w, h } = view;
   LAYERS.forEach(({ image, speed }, i) => {
     if (!ready(image)) return;
@@ -28,7 +27,7 @@ function paint(c: CanvasRenderingContext2D, time: number) {
     const height = front ? h * 0.54 : h;
     const width = (height * image.naturalWidth) / image.naturalHeight;
     const y = (front ? h - height : 0) - pointer.tiltY * (3 + i * 4);
-    const shift = ((CAMERA * speed + time * 0.00025) * h) / 100 + pointer.tiltX * (6 + i * 10);
+    const shift = ((camera * speed + time * 0.00025) * h) / 100 + pointer.tiltX * (6 + i * 10);
     for (let x = -(((shift % width) + width) % width); x < w; x += width) c.drawImage(image, x, y, width + 0.6, height + 14);
   });
   const shade = c.createLinearGradient(0, h * 0.6, 0, h);
@@ -41,11 +40,20 @@ function paint(c: CanvasRenderingContext2D, time: number) {
 const buffer = document.createElement('canvas');
 const bufferCtx = buffer.getContext('2d')!;
 
-/** `rise` goes from 0 (still below the window) to 1 (in place). On the way up its top edge is faded. */
-export function drawHall(time: number, rise: number) {
+/**
+ * `rise` goes from 0 (still below the window) to 1 (in place). On the way up its top edge is faded.
+ * `camera` moves it sideways, and `veil` (0 to 1) darkens it so words can be read on it.
+ */
+export function drawHall(time: number, rise: number, camera: number, veil: number) {
   if (rise <= 0) return;
   if (rise >= 1) {
-    paint(world, time);
+    paint(world, time, camera);
+    if (veil > 0) {
+      world.globalAlpha = veil * 0.34;
+      world.fillStyle = '#2A2490';
+      world.fillRect(0, 0, view.w, view.h);
+      world.globalAlpha = 1;
+    }
     return;
   }
   const { w, h, worldDensity } = view;
@@ -57,7 +65,7 @@ export function drawHall(time: number, rise: number) {
   b.setTransform(worldDensity, 0, 0, worldDensity, 0, 0);
   b.globalCompositeOperation = 'source-over';
   b.clearRect(0, 0, w, h);
-  paint(b, time);
+  paint(b, time, camera);
   b.globalCompositeOperation = 'destination-in';
   const edge = b.createLinearGradient(0, 0, 0, h * 0.34);
   edge.addColorStop(0, `rgba(0,0,0,${smooth(0.95, 1, rise)})`);

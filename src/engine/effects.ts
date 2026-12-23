@@ -2,20 +2,23 @@ import { cloud } from './images';
 import { clamp, mix, smooth, still } from './maths';
 import { front, stage } from './view';
 
-const CUT_COLOUR = '#7FA8FF';
+/** The blue of the first sword. */
+export const SWORD_BLUE = '#7FA8FF';
 
-interface Arc { x: number; y: number; radius: number; angle: number; age: number; life: number; thick: number }
+/** Something drawn for `life` seconds. `draw` gets how much of that has passed, from 0 to 1. */
+interface Flash { age: number; life: number; draw: (c: CanvasRenderingContext2D, done: number) => void }
+interface Arc { x: number; y: number; radius: number; angle: number; thick?: number; colour?: string }
 interface Spark { x: number; y: number; vx: number; vy: number; life: number; fade: number; colour: string }
 interface Puff { x: number; y: number; vx: number; vy: number; size: number; life: number; fade: number }
 
-const arcs: Arc[] = [];
+const flashes: Flash[] = [];
 const sparks: Spark[] = [];
 let puffs: Puff[] = [];
 
+export const addFlash = (life: number, draw: Flash['draw']) => flashes.push({ age: 0, life, draw });
+
 /** The white crescent a blade leaves in the air. */
-export function addArc(x: number, y: number, radius: number, angle: number, life: number, thick = 24) {
-  arcs.push({ x, y, radius, angle, age: 0, life, thick });
-}
+export const addArc = (life: number, arc: Arc) => addFlash(life, (c, done) => crescent(c, arc, done));
 
 export function addSparks(x: number, y: number, count: number, speed: number, colour?: string) {
   if (still) return;
@@ -65,8 +68,11 @@ export function drawDust(dt: number) {
   stage.globalAlpha = 1;
 }
 
-function crescent({ x, y, radius, angle, thick }: Arc, k: number) {
-  const c = front;
+export function crescent(
+  c: CanvasRenderingContext2D,
+  { x, y, radius, angle, thick = 24, colour = SWORD_BLUE }: Arc,
+  k: number,
+) {
   const span = 2.5;
   const r = radius * (0.85 + k * 0.25);
   const from = angle - span / 2 + (k < 0.5 ? 0 : (k - 0.5) * span * 0.7);
@@ -84,7 +90,7 @@ function crescent({ x, y, radius, angle, thick }: Arc, k: number) {
     c.lineTo(x + Math.cos(a) * inner, y + Math.sin(a) * inner);
   }
   c.closePath();
-  c.shadowColor = CUT_COLOUR;
+  c.shadowColor = colour;
   c.shadowBlur = 30;
   c.fillStyle = '#fff';
   c.fill();
@@ -92,14 +98,14 @@ function crescent({ x, y, radius, angle, thick }: Arc, k: number) {
   c.globalAlpha = 1;
 }
 
-/** Arcs and sparks go on the front layer, above the text and the menu. */
+/** Flashes and sparks go on the front layer, above the text and the menu. */
 export function drawHits(dt: number) {
   const c = front;
-  for (let i = arcs.length - 1; i >= 0; i--) {
-    const arc = arcs[i];
-    arc.age += dt;
-    if (arc.age >= arc.life) arcs.splice(i, 1);
-    else crescent(arc, arc.age / arc.life);
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const flash = flashes[i];
+    flash.age += dt;
+    if (flash.age >= flash.life) flashes.splice(i, 1);
+    else flash.draw(c, flash.age / flash.life);
   }
   for (let i = sparks.length - 1; i >= 0; i--) {
     const p = sparks[i];

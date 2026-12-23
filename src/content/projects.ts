@@ -1,0 +1,112 @@
+import type { Weapon } from '../shiba/weapons';
+
+export interface Project {
+  /** Its address: the page opens on it with #id. */
+  id: string;
+  name: string;
+  /** What the shiba holds next to it. */
+  weapon: Weapon;
+  /** Pictures are names of .webp files in public/img. */
+  cover: string;
+  gallery: string[];
+  line: string;
+  result: string;
+  resultText: string;
+  problem: string;
+  decision: string;
+  part: string;
+  builtWith: string;
+  /** The first link is the main one. */
+  links: { text: string; url: string }[];
+}
+
+const repo = (name: string) => `https://github.com/CrowZF01/${name}`;
+
+/** In the order they pass by. A new project only needs a new block here and its pictures. */
+export const PROJECTS: Project[] = [
+  {
+    id: 'vlr-agent',
+    name: 'VLR Agent',
+    weapon: 'shard',
+    cover: 'p-vlr',
+    gallery: ['d-vlr', 'd-vlr2'],
+    line: 'Pick a Valorant map, and it recommends the agents pro teams would take next.',
+    result: '91.1%',
+    resultText: 'of the time, the real pro pick is in its top three. Guessing the most-picked agents gets 78.6%.',
+    problem: 'The game changes every few months, so older matches teach a model the wrong habits.',
+    decision: 'Recent matches count for more, and every test uses a tournament the model has never seen.',
+    part: 'All of it: data, model, design and site.',
+    builtWith: 'Python, scikit-learn, Next.js',
+    links: [
+      { text: 'Open VLR Agent', url: 'https://vlr-agent.vercel.app' },
+      { text: 'Read the code', url: repo('ValorantAgent_Recomender') },
+    ],
+  },
+  {
+    id: 'finlix',
+    name: 'FinLix',
+    weapon: 'coin',
+    cover: 'p-fin',
+    gallery: ['d-fin'],
+    line: 'A money tracker that lives with a shiba inu. Its mood follows how your month is going.',
+    result: 'v1.2',
+    resultText: 'on Android and web, in English and Indonesian. Your data stays on your device.',
+    problem: "A balance alone doesn't tell you if you can afford lunch today.",
+    decision:
+      'One number up front, safe to spend today: the budget left, minus coming bills, split over the days that remain.',
+    part: 'All of it, down to the shiba, which the app draws in code.',
+    builtWith: 'Flutter and Dart',
+    links: [{ text: 'Read the code', url: repo('selfProject_personalFinance') }],
+  },
+  {
+    id: 'acrolia',
+    name: 'Acrolia Homestay',
+    weapon: 'key',
+    cover: 'p-home',
+    gallery: ['d-home', 'd-home2', 'd-home3'],
+    line: 'The website of a real family homestay, one minute on foot from Malioboro.',
+    result: 'Live',
+    resultText: 'and used by a real client: one house, three bedrooms, six to eight guests.',
+    problem: 'It is one house, not a hotel, so guests want to see every room and then ask a person.',
+    decision: "No booking form. The site leads to the owner's WhatsApp with the first message already written.",
+    part: 'All of it: design, build and launch.',
+    builtWith: 'HTML, CSS, JavaScript, Supabase',
+    links: [
+      { text: 'Visit the site', url: 'https://homestay-1-simple-web.vercel.app' },
+      { text: 'Read the code', url: repo('Homestay_1_Simple_Web') },
+    ],
+  },
+  {
+    id: 'imar',
+    name: 'Imar Salon',
+    weapon: 'scissors',
+    cover: 'p-imar',
+    gallery: ['d-imar'],
+    line: 'A salon website with an assistant that knows the price list.',
+    result: 'Live',
+    resultText: 'for a real salon in Yogyakarta, with prices, reviews and a chat assistant.',
+    problem: 'A chatbot that invents a price is worse than having no chatbot.',
+    decision: "It answers only from the salon's own services, prices and FAQs, then hands bookings to WhatsApp.",
+    part: 'All of it: design, site, database and assistant.',
+    builtWith: 'JavaScript, Supabase, GPT-4o mini',
+    links: [
+      { text: 'Visit the site', url: 'https://saloon-1-simple-web.vercel.app' },
+      { text: 'Read the code', url: repo('Saloon_1_Simple_Web') },
+    ],
+  },
+  {
+    id: 'aitrad',
+    name: 'AiTrad',
+    weapon: 'candle',
+    cover: 'p-ai',
+    gallery: ['d-ai'],
+    line: 'Can a model beat simply holding the stock? In my tests, only when prices fall.',
+    result: '10',
+    resultText: 'Indonesian stocks, tested on every half-year window from 2018 to 2026.',
+    problem: 'One backtest can look good by luck, and it is tempting to stop there.',
+    decision: 'Retrain and test on every window, then report the losses as well as the wins.',
+    part: 'Research project. My exact part goes here.',
+    builtWith: 'Python, scikit-learn, vectorbt',
+    links: [{ text: 'Read the research', url: repo('Artikel_AiTrad') }],
+  },
+];

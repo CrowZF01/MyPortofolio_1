@@ -1,4 +1,5 @@
 import { load, ready } from '../engine/images';
+import type { Weapon } from './weapons';
 
 /**
  * Every movement is one picture holding a grid of frames.
@@ -24,11 +25,41 @@ const SHEETS = {
   fall: sheet('s-sky', 4, 12, 0.35, 0.75, 6.6),
   fly: sheet('s-fly', 4, 12, 0.35, 1.15, 7.2),
 };
-export type Move = keyof typeof SHEETS;
+export type Move = keyof typeof SHEETS | 'attack';
+
+const armed = new Map<Weapon, { idle: Sheet; attack: Sheet }>();
+
+/** Fetches the pictures of him with a weapon, the first time it is asked for. */
+export function arm(weapon: Weapon) {
+  const known = armed.get(weapon);
+  if (known) return known;
+  const sheets = {
+    idle: sheet(`s-${weapon}-idle`, 4, 8, 0.35, 1.05, 4.4),
+    attack: sheet(`s-${weapon}-atk`, 4, 12, 0.75, 1.25, 7),
+  };
+  armed.set(weapon, sheets);
+  return sheets;
+}
+
+/** With a weapon he can stand and attack. Until those pictures are here, he stands with his own sword. */
+function pick(move: Move, weapon: Weapon | null) {
+  if (weapon && (move === 'idle' || move === 'attack')) {
+    const s = arm(weapon)[move];
+    if (ready(s.image)) return s;
+  }
+  return SHEETS[move === 'attack' ? 'idle' : move];
+}
 
 /** Draws one frame with the shiba's feet at (0, 0). `size` is one model unit in pixels. */
-export function drawFrame(c: CanvasRenderingContext2D, move: Move, frame: number, opacity: number, size: number) {
-  const s = SHEETS[move];
+export function drawFrame(
+  c: CanvasRenderingContext2D,
+  weapon: Weapon | null,
+  move: Move,
+  frame: number,
+  opacity: number,
+  size: number,
+) {
+  const s = pick(move, weapon);
   if (!ready(s.image)) return;
   const n = ((Math.floor(frame) % s.frames) + s.frames) % s.frames;
   const w = s.image.naturalWidth / s.columns;

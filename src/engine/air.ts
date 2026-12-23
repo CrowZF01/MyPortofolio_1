@@ -85,8 +85,18 @@ export function drawFog(dt: number, strength: number) {
   c.globalAlpha = 1;
 }
 
-/** Tall ferns stand behind the shiba and short ones in front of him. They sway, and bend away from the pointer. */
-export function drawFerns(time: number, which: 'tall' | 'short', base: number, dark: string, light: string, size: number) {
+/** Tall ferns stand behind the shiba and short ones in front of him. */
+const FERNS = {
+  tall: { drop: 10, dark: '#2A2584', light: '#4A41B4', size: 1 },
+  short: { drop: 14, dark: '#1E1A66', light: '#2E2788', size: 0.9 },
+};
+
+/** They sway, and bend away from the pointer. `grown` goes from 0 (below the window) to 1. */
+export function drawFerns(time: number, which: keyof typeof FERNS, grown: number) {
+  if (grown <= 0.01) return;
+  const { drop, dark, light } = FERNS[which];
+  const size = small() ? 0.7 : FERNS[which].size;
+  const base = view.h + drop + (1 - grown) * 190;
   const reach = 150;
   for (const f of ferns) {
     if (f.height > 78 !== (which === 'tall')) continue;

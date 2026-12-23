@@ -22,6 +22,9 @@ export function progress(element: HTMLElement) {
   return clamp((scroll.y - s.top) / Math.max(1, s.height - view.h));
 }
 
+/** Where the section's top edge is, measured from the top of the window. */
+export const topOf = (element: HTMLElement) => sections.get(element)!.top - scroll.y;
+
 onResize(measure);
 new ResizeObserver(measure).observe(document.querySelector('main')!);
 
@@ -40,4 +43,12 @@ export function updateScroll(dt: number) {
   calm = mix(calm, Math.abs(scroll.speed), 0.25);
   if (calm > 1.1) scroll.moving = true;
   else if (calm < 0.3) scroll.moving = false;
+}
+
+/** Goes to a place on the page: gliding, or at once with nothing left to catch up. */
+export function goTo(y: number, glide: boolean) {
+  scrollTo({ top: y, behavior: glide && !still ? 'smooth' : 'instant' });
+  if (glide) return;
+  scroll.y = scrollY;
+  scroll.speed = calm = 0;
 }

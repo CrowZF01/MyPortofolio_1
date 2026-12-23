@@ -4,9 +4,9 @@ import { clamp, ease, mix, smooth, still } from '../../engine/maths';
 import { progress, track } from '../../engine/scroll';
 import type { Sky } from '../../engine/sky';
 import { reveal } from '../../engine/text';
-import { small, view } from '../../engine/view';
-import { bladeThrough, drawShiba, land, slash } from '../../shiba/shiba';
-import { drawHall, hallSpot } from '../hall';
+import { view } from '../../engine/view';
+import { attack, bladeThrough, drawShiba, land } from '../../shiba/shiba';
+import { hallSpot } from '../hall';
 import { drawBonfire } from './bonfire';
 import { type CaveView, coverWithPage, drawCave, lookAtCave } from './cave';
 import { drawForest, drawWind } from './fall';
@@ -39,7 +39,7 @@ function cutPage(dt: number) {
   const started = p > 0.025;
   if (started && uncut) {
     uncut = false;
-    if (p < 0.12) slash();
+    if (p < 0.12) attack();
     else tear = 9;
   }
   if (p < 0.015 && tear < 3) uncut = true;
@@ -68,11 +68,13 @@ export function updateOpening(dt: number, time: number) {
 
 export const openingSky = (): [Sky, number][] => [['projects', smooth(0.8, 0.98, p)]];
 
-export function drawOpeningWorld(time: number) {
+/** How far the hall has come up from below, 0 to 1. */
+export const hallRise = () => smooth(0.8, 0.93, p);
+
+export function drawOpeningWorld() {
   const depth = clamp((p - 0.3) / 0.57) * view.h * 3.4;
   if (p > 0.02) drawForest(1 - smooth(0.925, 0.965, p), depth, cave);
   if (cave) drawCave(cave, tear);
-  drawHall(time, smooth(0.8, 0.93, p));
 }
 
 export function drawOpeningStage(dt: number, time: number) {
@@ -89,7 +91,6 @@ export function drawOpeningStage(dt: number, time: number) {
   const { pose, insideHole } = flight(p, time, cave, shakeY);
   const inAir = 1 - smooth(0.9, 0.99, p);
   const ferns = smooth(0.9, 0.985, p);
-  const below = (1 - ferns) * 190;
 
   drawWind(dt, smooth(0.38, 0.47, p) * (1 - smooth(0.88, 0.94, p)));
   if (cave) {
@@ -97,23 +98,19 @@ export function drawOpeningStage(dt: number, time: number) {
     drawTitle(dt, time, p, cave);
   }
   drawFog(dt, inAir * (1 - (cave?.opacity ?? 0)));
-  if (ferns > 0.01) drawFerns(time, 'tall', view.h + 10 + below, '#2A2584', '#4A41B4', small() ? 0.7 : 1);
+  drawFerns(time, 'tall', ferns);
   drawDust(dt);
   drawShiba(dt, pose);
   if (cave && insideHole) coverWithPage(cave);
-  if (ferns > 0.01) drawFerns(time, 'short', view.h + 14 + below, '#1E1A66', '#2E2788', small() ? 0.7 : 0.9);
+  drawFerns(time, 'short', ferns);
   drawMotes(dt, inAir);
 }
 
 /** In this part every click also leaves a cut in the air, from alternating sides. */
 let side = 1;
-addEventListener(
-  'pointerdown',
-  (e) => {
-    if (still) return;
-    side = -side;
-    addArc(e.clientX, e.clientY, 58, side > 0 ? -0.7 : 1.9, 0.3);
-    addSparks(e.clientX, e.clientY, 12, 260);
-  },
-  { passive: true },
-);
+export function cutAir(x: number, y: number) {
+  if (still) return;
+  side = -side;
+  addArc(0.3, { x, y, radius: 58, angle: side > 0 ? -0.7 : 1.9 });
+  addSparks(x, y, 12, 260);
+}

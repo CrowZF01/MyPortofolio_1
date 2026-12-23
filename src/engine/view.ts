@@ -12,7 +12,7 @@ export const { ctx: front, canvas: frontCanvas } = layer('top');
 /** Size of the window. `density` is how many canvas pixels go in one CSS pixel. */
 export const view = { w: 0, h: 0, density: 1, worldDensity: 1 };
 
-export const small = () => view.w < 820;
+export const small = () => view.w <= 820;
 
 type Listener = (widthChanged: boolean) => void;
 const listeners: Listener[] = [];
