@@ -27,9 +27,8 @@ const fonts = (await Promise.all([
 
 // Freeze chance and time, so only real differences are left.
 const freeze = () => {
-  let seed = 7;
-  Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let now = 0;
+  Math.random = () => 0.3; // the same whatever order the parts ask in
+  let now = 1;
   const queue = new Map();
   let id = 0;
   performance.now = () => now;
@@ -89,7 +88,8 @@ for (const [width, height] of SIZES) {
           scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * at, behavior: 'instant' });
         }, [section, Number(point)]);
         await page.evaluate(() => window.__run(2500));
-        shots.push(await page.screenshot());
+        // The progress line in the menu depends on how long the whole page is, so it is left out.
+        shots.push(await page.screenshot({ style: '#bar{visibility:hidden}' }));
       } else shots.push(await page.locator('.nav').screenshot({ style: 'canvas,.vg,main,footer{display:none!important}' }));
       await writeFile(new URL(`${width}-${section ?? 'nav'}-${point ?? 0}-${i ? 'site' : 'mockup'}.png`, OUT), shots[i]);
     }

@@ -1,0 +1,124 @@
+import { cloud } from './images';
+import { clamp, mix, smooth, still } from './maths';
+import { front, stage } from './view';
+
+const CUT_COLOUR = '#7FA8FF';
+
+interface Arc { x: number; y: number; radius: number; angle: number; age: number; life: number; thick: number }
+interface Spark { x: number; y: number; vx: number; vy: number; life: number; fade: number; colour: string }
+interface Puff { x: number; y: number; vx: number; vy: number; size: number; life: number; fade: number }
+
+const arcs: Arc[] = [];
+const sparks: Spark[] = [];
+let puffs: Puff[] = [];
+
+/** The white crescent a blade leaves in the air. */
+export function addArc(x: number, y: number, radius: number, angle: number, life: number, thick = 24) {
+  arcs.push({ x, y, radius, angle, age: 0, life, thick });
+}
+
+export function addSparks(x: number, y: number, count: number, speed: number, colour?: string) {
+  if (still) return;
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * 6.3;
+    const v = speed * (0.25 + Math.random());
+    sparks.push({
+      x,
+      y,
+      vx: Math.cos(angle) * v,
+      vy: Math.sin(angle) * v,
+      life: 1,
+      fade: 1.4 + Math.random() * 1.6,
+      colour: colour ?? (Math.random() < 0.5 ? '#fff' : '#8FE4FF'),
+    });
+  }
+}
+
+/** A cloud of dust, thrown out from one point. */
+export function addDust(x: number, y: number, count: number, speed: number) {
+  if (still) return;
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * 6.3;
+    puffs.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed * Math.random(),
+      vy: Math.sin(angle) * speed * 0.5 * Math.random() - 12,
+      size: 6 + Math.random() * 12,
+      life: 0.9,
+      fade: 1.1 + Math.random(),
+    });
+  }
+}
+
+export const addPuff = (puff: Puff) => puffs.push(puff);
+
+export function drawDust(dt: number) {
+  puffs = puffs.filter((p) => (p.life -= dt * p.fade) > 0);
+  for (const p of puffs) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    const r = p.size + (1 - p.life) * 46;
+    stage.globalAlpha = p.life * p.life * 0.8;
+    stage.drawImage(cloud, p.x - r, p.y - r, r * 2, r * 2);
+  }
+  stage.globalAlpha = 1;
+}
+
+function crescent({ x, y, radius, angle, thick }: Arc, k: number) {
+  const c = front;
+  const span = 2.5;
+  const r = radius * (0.85 + k * 0.25);
+  const from = angle - span / 2 + (k < 0.5 ? 0 : (k - 0.5) * span * 0.7);
+  const to = angle - span / 2 + span * clamp(k * 2.4);
+  const steps = 22;
+  c.globalAlpha = 1 - smooth(0.45, 1, k);
+  c.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const a = mix(from, to, i / steps);
+    c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  for (let i = steps; i >= 0; i--) {
+    const a = mix(from, to, i / steps);
+    const inner = r - thick * Math.sin((Math.PI * i) / steps) * (1 - k * 0.5);
+    c.lineTo(x + Math.cos(a) * inner, y + Math.sin(a) * inner);
+  }
+  c.closePath();
+  c.shadowColor = CUT_COLOUR;
+  c.shadowBlur = 30;
+  c.fillStyle = '#fff';
+  c.fill();
+  c.shadowBlur = 0;
+  c.globalAlpha = 1;
+}
+
+/** Arcs and sparks go on the front layer, above the text and the menu. */
+export function drawHits(dt: number) {
+  const c = front;
+  for (let i = arcs.length - 1; i >= 0; i--) {
+    const arc = arcs[i];
+    arc.age += dt;
+    if (arc.age >= arc.life) arcs.splice(i, 1);
+    else crescent(arc, arc.age / arc.life);
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i];
+    p.life -= dt * p.fade;
+    if (p.life <= 0) {
+      sparks.splice(i, 1);
+      continue;
+    }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.95;
+    p.vy = p.vy * 0.95 + 3;
+    c.globalAlpha = p.life;
+    c.strokeStyle = p.colour;
+    c.lineWidth = 2.2 * p.life + 0.4;
+    c.beginPath();
+    c.moveTo(p.x, p.y);
+    c.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+}
