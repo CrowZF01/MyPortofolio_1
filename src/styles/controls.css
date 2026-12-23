@@ -1,0 +1,34 @@
+/* buttons and the rows that hold them */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  font-weight: 700;
+  font-size: 17px;
+  text-decoration: none;
+  background: rgba(52,44,150,.94);
+  color: var(--pale);
+  clip-path: polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  transition: background .12s,color .12s,transform .12s;
+}
+
+.btn.p {
+  background: var(--ember);
+  color: #200C03;
+}
+
+.btn:hover {
+  background: #fff;
+  color: #130E40;
+  transform: translateY(-2px);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

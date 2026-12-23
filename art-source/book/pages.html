@@ -1,0 +1,32 @@
+<meta charset=utf8><style>
+*{box-sizing:border-box;margin:0}body{width:2520px;height:1620px;position:relative;overflow:hidden;font-family:Caveat;color:#33244a}
+.pg{position:absolute;top:0;width:1260px;height:1620px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#F8E8CB,#EFD6AC 62%,#CFA673)}
+.pg svg.m{position:absolute;inset:0}
+.a{position:absolute;filter:drop-shadow(0 10px 9px rgba(60,30,20,.45))}
+.ph{background:#FFF9EC;padding:18px 18px 62px;font:600 40px Caveat;text-align:center}.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.nt{background:#FFF6DE;padding:34px 40px;clip-path:polygon(0 2%,9% 0,22% 2%,40% 0,61% 2%,80% 0,100% 3%,99% 30%,100% 60%,98% 97%,82% 100%,63% 97%,44% 100%,23% 98%,3% 100%,1% 70%,2% 40%)}
+.tp{position:absolute;background:rgba(255,150,170,.75);width:150px;height:44px}
+h1{font:700 112px/.95 Caveat}h2{font:700 82px/1 Caveat}p{font:600 52px/1.12 Caveat}
+</style><body>
+<div class="pg" style="left:0">
+<svg class=m viewBox="0 0 1260 1620" fill="none" stroke="#7A5A4A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"><g id=map></g></svg>
+<div class="a nt" style="left:70px;top:70px;width:700px;transform:rotate(-4deg)"><h1>Felix Benedictus Setiawan</h1><p style="margin-top:14px">Informatics student, Yogyakarta.<br>Likes building things.</p></div>
+<div class="a ph" style="left:800px;top:120px;width:380px;height:330px;transform:rotate(6deg)"><img src="../../mockup/img/p-fin.webp"><span>FinLix</span><i class=tp style="left:110px;top:-24px;transform:rotate(-5deg)"></i></div>
+<div class="a ph" style="left:60px;top:1130px;width:500px;height:400px;transform:rotate(-7deg)"><img src="../../mockup/img/p-home.webp"><span>Acrolia, near Malioboro</span><i class=tp style="left:170px;top:-24px;background:rgba(120,190,255,.75)"></i></div>
+<div class="a nt" style="left:640px;top:1180px;width:520px;background:#DDE6FF;transform:rotate(4deg)"><h2>To do</h2><p>find a good blade<br>open the next page<br>see where it goes</p></div>
+<svg class="a" style="left:470px;top:560px;transform:rotate(-8deg)" width="250" height="250" viewBox="0 0 100 100"><circle cx=50 cy=50 r=46 fill="#FF8A5C" stroke="#fff6de" stroke-width=5 /><g fill="#FFF1DC"><ellipse cx=50 cy=62 rx=17 ry=14 /><ellipse cx=27 cy=46 rx=7 ry=10 /><ellipse cx=42 cy=31 rx=7 ry=10 /><ellipse cx=59 cy=31 rx=7 ry=10 /><ellipse cx=74 cy=46 rx=7 ry=10 /></g></svg>
+</div>
+<div class="pg" style="left:1260px">
+<svg class=m viewBox="0 0 1260 1620" fill="none" stroke="#7A5A4A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"><g id=map2></g></svg>
+<div class="a ph" style="left:90px;top:80px;width:470px;height:390px;transform:rotate(-5deg)"><img src="../../mockup/img/p-vlr.webp"><span>VLR Agent</span><i class=tp style="left:150px;top:-24px"></i></div>
+<div class="a nt" style="left:640px;top:70px;width:540px;transform:rotate(3deg)"><h2>Behind this page</h2><p>five things I built, and the road that led to them.</p></div>
+<div class="a ph" style="left:760px;top:1150px;width:430px;height:370px;transform:rotate(6deg)"><img src="../../mockup/img/p-imar.webp"><span>Imar Salon</span><i class=tp style="left:140px;top:-24px;background:rgba(190,150,255,.75)"></i></div>
+<div class="a ph" style="left:90px;top:1190px;width:430px;height:350px;transform:rotate(-4deg)"><img src="../../mockup/img/p-ai.webp"><span>AiTrad</span><i class=tp style="left:140px;top:-24px;background:rgba(120,220,200,.75)"></i></div>
+</div>
+<script>
+let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+function mount(x,y,w){return `<path d="M${x-w} ${y}l${w*.6} ${-w*.75}l${w*.3} ${w*.2}l${w*.35} ${-w*.42}l${w*.75} ${w*.97}M${x-w*.4} ${y-w*.75}l${w*.05} ${w*.3}l${-w*.12} ${w*.3}M${x+w*.25} ${y-w*.95}l${w*.08} ${w*.4}l${-w*.1} ${w*.3}"/>`}
+function tree(x,y,k){return `<path d="M${x} ${y}v${-34*k}M${x-22*k} ${y-26*k}q${22*k} ${-96*k} ${44*k} 0z" fill="#E9CFA2"/>`}
+let a='';for(let i=0;i<6;i++)a+=mount(140+i*215,880-R()*110,90+R()*45);for(let i=0;i<26;i++)a+=tree(60+R()*1140,930+R()*230,1+R()*.6);a+='<path stroke="#D8432C" stroke-width="9" stroke-dasharray="4 26" d="M70 1090C260 900 420 1130 640 1000S1000 700 1260 830"/>';map.innerHTML=a;
+a='';for(let i=0;i<7;i++)a+=mount(100+i*180,700-R()*90,80+R()*45);for(let i=0;i<34;i++)a+=tree(60+R()*1140,820+R()*330,1+R()*.7);for(const o of[0,18])a+=`<path stroke="#4C7FC4" d="M0 ${1010+o}C300 ${880+o} 420 ${1130+o} 700 ${1010+o}S1100 ${900+o} 1260 ${1000+o}"/>`;a+='<path stroke="#D8432C" stroke-width="9" stroke-dasharray="4 26" d="M0 830C200 900 380 760 620 820"/><path stroke="#D8432C" stroke-width="14" d="M585 780l80 80M665 780l-80 80"/>';map2.innerHTML=a;
+</script>

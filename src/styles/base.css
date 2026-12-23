@@ -1,0 +1,82 @@
+/* What the browser starts from, then colours and type taken from the mockup. */
+img {
+  max-width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #2A2490;
+  --deep: #17124A;
+  --mist: #AEB4FF;
+  --pale: #F1F0FF;
+  --soft: #E2E0FF;
+  --rune: #8FE4FF;
+  --ember: #FF8A5C;
+  --d: 'Cinzel',Georgia,serif;
+  --b: 'Albert Sans',system-ui,sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  background: var(--ink);
+  overflow-x: clip;
+}
+
+main,
+footer {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--pale);
+  font: 400 17px/1.55 var(--b);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--d);
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rune);
+  outline-offset: 4px;
+}
+
+.gut {
+  padding-left: max(4vw,20px,env(safe-area-inset-left,0px));
+  padding-right: max(4vw,20px,env(safe-area-inset-right,0px));
+}

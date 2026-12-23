@@ -1,0 +1,11 @@
+node_modules
+dist
+tests/output
+art-source/r*/
+__pycache__
+.env*
+.DS_Store
+*.log
+
+# catatan pribadi
+*.md
