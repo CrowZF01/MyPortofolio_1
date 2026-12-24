@@ -18,7 +18,7 @@ export interface Project {
   decision: string;
   part: string;
   builtWith: string;
-  /** The first link is the main one. */
+  /** The first link is the main one. Left empty when there is nothing to open yet. */
   links: { text: string; url: string }[];
 }
 
@@ -113,5 +113,21 @@ export const PROJECTS: Project[] = [
     part: 'Most of it: the pipeline, the tests and the charts, with one teammate.',
     builtWith: 'Python, scikit-learn, vectorbt',
     links: [{ text: 'Read the research', url: repo('Artikel_AiTrad') }],
+  },
+  {
+    id: 'nutrify',
+    name: 'Nutrify',
+    weapon: 'fork',
+    cover: 'p-nutri',
+    backdrop: 'b-nutri',
+    gallery: ['p-nutri', 'd-nutri'],
+    line: 'A team project: a food planner you can talk to. I made the interface.',
+    result: '1 tap',
+    resultText: 'puts a meal from the chat on your plan, and it warns you when that goes over your calories.',
+    problem: 'A good menu in plain text still has to be typed into the plan by hand.',
+    decision: 'The AI answers with cards and buttons, so a suggested meal is added right from the chat.',
+    part: 'The interface of the app. Teammates made the food recognition and the server.',
+    builtWith: 'Flutter for my part, FastAPI and PyTorch for the rest',
+    links: [{ text: 'Read the code', url: 'https://github.com/leutenantKiya/Nutrify-Food-Recognition-And-Daily-Food-Scheduler' }],
   },
 ];

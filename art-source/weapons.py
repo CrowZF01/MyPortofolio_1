@@ -84,4 +84,23 @@ def w_candle(W,par,s=1):
     for i,(x,h,w,m) in enumerate([(.25,.5,.42,'tealx'),(.9,.36,.62,'org'),(1.5,.6,.5,'tealx'),(2.15,.42,.74,'tealx'),(2.75,.5,.56,'org'),(3.35,.4,.36,'tealx')]):
         z=[.10,-.12,.12,-.06,.10,0][i];box(x,0,z,h,.26,w,W[m],.05,par=e);tube([(x,0,z-w*.5-.28),(x,0,z+w*.5+.28)],.026,W['gold2'],e)
     flat([(3.7,.2),(4.05,.24),(4.95,0),(4.05,-.24),(3.7,-.2)],.13,W['sl'],e);tor(-1.35,0,0,.14,.05,W['org'],rot=(math.pi/2,0,0),par=e);return e
-WE={'ears':w_ears,'shard':w_shard,'coin':w_coin,'key':w_key,'scissors':w_scissors,'candle':w_candle}
+def w_fork(W,par,s=1):
+    """giant fork: Nutrify. A leaf-green grip, two leaves at the neck and a tomato for a pommel"""
+    for n,c in(('leaf','#7FD65A'),('leaf2','#3F9A4A'),('tom','#F0473E')):
+        if n not in W:W[n]=mat('w'+n,c,.4,fog=N0)
+    e=empty(0,0,0,0,s,par);grip(W,e,1.15,.085,'leaf');cyl(1.2,0,0,.09,3.1,W['wood'],rot=(0,math.pi/2,0),par=e)
+    for x in(.02,1.5,2.5):tor(x,0,0,.13,.045,W['go'],rot=(0,math.pi/2,0),par=e,seg=24)
+    z=[-.66,-.22,.22,.66];w=.115;top=[(2.45,.13),(2.72,.2),(2.95,.6),(3.2,.79)];o=list(top)
+    for i in(3,2,1,0):
+        o+=[(3.35 if i==3 else 3.42,z[i]+w),(4.62,z[i]+w*.72),(4.86,z[i]),(4.62,z[i]-w*.72),(3.42 if i else 3.35,z[i]-w)]
+        if i:o+=[(3.33,(z[i]+z[i-1])/2)]
+    o+=[(x,-v) for x,v in top[::-1]];flat(o,.17,W['sl'],e)
+    for sy in(-1,1):tube([(2.75,sy*.09,0),(2.95,sy*.1,0),(3.15,sy*.09,0)],.05,W['go'],e,taper=lambda t:1-.7*t)
+    for sg in(-1,1):
+        leaf=[(1.62,0),(1.85,sg*.32),(2.25,sg*.58),(2.72,sg*.66),(2.5,sg*.3),(2.1,sg*.06)];flat(leaf,.09,W['leaf' if sg>0 else 'leaf2'],e)
+        tube([(1.7,.0,sg*.05),(2.1,.0,sg*.3),(2.55,.0,sg*.57)],.055,W['leaf2' if sg>0 else 'leaf'],e,taper=lambda t:1-.6*t)
+    ball(-1.45,0,0,.27,.27,.25,W['tom'],par=e)
+    for i in range(5):
+        a=i*2*math.pi/5;o=ball(-1.2+.02,.15*math.cos(a),.15*math.sin(a),.05,.11,.06,W['leaf2'],par=e,seg=14)
+    return e
+WE={'fork':w_fork,'ears':w_ears,'shard':w_shard,'coin':w_coin,'key':w_key,'scissors':w_scissors,'candle':w_candle}

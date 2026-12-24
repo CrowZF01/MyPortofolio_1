@@ -4,7 +4,7 @@ from PIL import Image
 CAM=dict(idle=(.35,1.05,4.4),run=(-.25,1.05,4.4),slash=(.55,1.45,7.2),idle2=(.35,.95,5.0),atkw=(.6,1.45,7.8),jump=(-.1,1.05,4.4),air=(.35,1.15,7.6),fly=(.35,1.5,8.1),atks=(.75,1.6,7.8),atk=(.75,1.25,7),atk2=(.75,1.3,8),camp=(-.25,1.75,5.8))
 C={'idle':'idle','run':'run','slash':'slash','jump':'jump','dive':'air','sky':'air','fly':'fly','free-run':'run','free-grab':'jump'}
 N={'idle':16,'run':16,'slash':20,'jump':16,'dive':31,'sky':18,'fly':18,'free-run':16,'free-grab':12}
-for w in('shard','coin','key','scissors','candle'):
+for w in('shard','coin','key','scissors','candle','fork'):
     C[w+'-idle']='idle';N[w+'-idle']=16
     for v in('atk','b','c'):C[f'{w}-{v}']='atk' if v=='atk' else 'atk2';N[f'{w}-{v}']=20
 for v in 'bc':C['ears-'+v]='atk2';N['ears-'+v]=20

@@ -32,7 +32,7 @@ strip.innerHTML = PROJECTS.map(
       <p class="rs"><b>${p.result}</b><span>${p.resultText}</span></p>
       <div class="row">
         <button type="button" class="btn p" data-project="${i}">See details</button>
-        <a class="btn" href="${p.links[0].url}">${p.links[0].text}</a>
+        ${p.links[0] ? `<a class="btn" href="${p.links[0].url}">${p.links[0].text}</a>` : ''}
       </div>
     </div>
   </article>`,

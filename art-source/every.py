@@ -62,8 +62,8 @@ X['sky']=('ears','air',[SKY(f,18) for f in range(18)])
 X['fly']=('ears','fly',[FLY(f*12/18) for f in range(18)])
 X['free-run']=(None,'run',[runfree(f) for f in range(16)])
 X['free-grab']=(None,'jump',seq(GRAB,12))
-for w in('shard','coin','key','scissors','candle'):X[w+'-idle']=(w,'idle',[pose('idle',f,16) for f in range(16)])
-for w in('shard','coin','key','scissors','candle'):
+for w in('shard','coin','key','scissors','candle','fork'):X[w+'-idle']=(w,'idle',[pose('idle',f,16) for f in range(16)])
+for w in('shard','coin','key','scissors','candle','fork'):
     for v in('atk','b','c'):X[f'{w}-{v}']=(w,'atk' if v=='atk' else 'atk2',[attack(w,v,f) for f in range(20)])
 for v in 'bc':X['ears-'+v]=('ears','atk2',[attack('ears',v,f) for f in range(20)])
 C16=lambda ks:seq(ks,16)

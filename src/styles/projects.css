@@ -1,7 +1,7 @@
 /* projects: a workshop. The rack and the shiba are drawn on the canvases, the card of the project stands at the right */
 /* it slides over the end of the opening, so the shiba falls straight into it */
 #arm {
-  height: 300vh;
+  height: 340vh;
   margin-top: -100vh;
   margin-top: -100svh;
 }

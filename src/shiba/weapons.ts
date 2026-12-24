@@ -2,7 +2,7 @@ import { addArc, addDust, addFlash, addFountain, addSparks, crescent, SWORD_BLUE
 import { clamp, smooth } from '../engine/maths';
 
 /** His own sword, and one weapon for every project. Each has three ways of attacking. */
-export type Weapon = 'sword' | 'shard' | 'coin' | 'key' | 'scissors' | 'candle';
+export type Weapon = 'sword' | 'shard' | 'coin' | 'key' | 'scissors' | 'candle' | 'fork';
 
 /** Where the attack happens: his feet, one model unit in pixels, and the weapon's colour. */
 interface Hit { x: number; y: number; size: number; colour: string }
@@ -243,6 +243,14 @@ export const WEAPONS: Record<Weapon, { colour: string; attacks: [Attack, Attack,
       { length: 0.74, hits: [[2, stab], [5, stab], [8, stab]] },
       { length: 0.85, hits: [[3.8, cutDown], [9, lunge]] },
       { length: 0.95, hits: [[3.5, cutUp], [5.5, pillar]] },
+    ],
+  },
+  fork: {
+    colour: '#9BE87A',
+    attacks: [
+      { length: 0.78, hits: [[2, stab], [6.6, cutUp]] },
+      { length: 0.88, hits: [[5.8, cutDown], [7, slam], [7, fountain]] },
+      { length: 0.95, hits: [[3, lunge], [6, burst]] },
     ],
   },
 };

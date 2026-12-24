@@ -90,7 +90,7 @@ export function fetchTheRest() {
   for (const name of ['fly', 'run', 'draw', 'free-run', 'free-grab'] as const) fetchSheet(name);
   arm('sword');
   if (small()) return;
-  for (const weapon of ['shard', 'coin', 'key', 'scissors', 'candle'] as const)
+  for (const weapon of ['shard', 'coin', 'key', 'scissors', 'candle', 'fork'] as const)
     waiting.push(sheetOf(weapon, 'idle', 0), ...[0, 1, 2].map((i) => sheetOf(weapon, 'attack', i)));
   waiting.push('camp-sit', 'camp-wave', 'camp-joy', 'camp-cast', 'camp-gust');
   fetchNext();
