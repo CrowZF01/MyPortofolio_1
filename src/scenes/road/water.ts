@@ -1,52 +1,23 @@
-import { ROAD } from '../content/road';
-import { coldGlow, load, put, ready } from '../engine/images';
-import { clamp, smooth, still } from '../engine/maths';
-import { pointer } from '../engine/pointer';
-import { scroll, topOf, track } from '../engine/scroll';
-import { onResize, small, view, world as c } from '../engine/view';
-import type { Spot } from '../shiba/shiba';
-import { headingTo } from '../shiba/travel';
-import { albumTop } from './album';
+import { coldGlow, load, put, ready } from '../../engine/images';
+import { clamp, still } from '../../engine/maths';
+import { pointer } from '../../engine/pointer';
+import { scroll } from '../../engine/scroll';
+import { onResize, small, view, world as c } from '../../engine/view';
 
-/** The road so far: a list of steps, under water between two walls of coral. */
-const section = document.querySelector<HTMLElement>('#road')!;
-track(section);
-
-section.querySelector('#path')!.innerHTML = [...ROAD]
-  .reverse()
-  .map((s) => `<li><time>${s.when}</time><div><h3>${s.title}</h3><p>${s.text}</p></div></li>`)
-  .join('');
-
-/** How much of the skills is still to be seen behind it, 0 to 1. */
-export const skillsLeft = () => 1 - smooth(view.h * 0.8, view.h * 0.2, topOf(section));
-
-/** This part fills more of the window than the one before it. */
-export const inRoad = () => topOf(section) <= view.h * 0.6;
-
-/** How much the water has taken over, 0 to 1. */
-export const roadArrived = () => smooth(view.h * 0.85, view.h * 0.12, topOf(section));
-
-/** On a phone there is no room for him beside the words. */
-export const roadWantsShiba = () => !small() && topOf(section) < view.h * (headingTo() >= 2 ? 0.36 : 0.3);
-
-/** Bottom left, until the album pushes him up. */
-export function roadSpot(): Spot {
-  const y = view.h * 0.95 + Math.max(0, topOf(section) - view.h * 0.3);
-  return { x: view.w * 0.15, y: Math.min(y, albumTop() - 40), size: Math.min(120, view.h * 0.145) };
-}
+/** The road lies under water, between two walls of coral, with jellyfish around it. */
 
 let wall: HTMLImageElement | undefined;
 
-/** The walls slide in from both sides and pass by a little slower than the page. */
-export function drawRoadWorld(strength: number) {
-  if (topOf(section) < view.h * 3) wall ??= load('pool');
+/** The walls slide in from both sides and pass by a little slower than the page. `top` is where the road begins in the window. */
+export function drawWalls(top: number, strength: number) {
+  if (top < view.h * 3) wall ??= load('pool');
   if (strength <= 0.002 || !wall || !ready(wall)) return;
   const { w, h } = view;
   const width = Math.min(0.36 * h, 0.3 * w) * (small() ? 0.57 : 1);
   const height = (width * wall.naturalHeight) / wall.naturalWidth;
   const hidden = (1 - strength) * width * 1.1 + width * 0.13 + 8;
   const tilt = pointer.tiltX * 7;
-  const passed = topOf(section) * 0.16;
+  const passed = top * 0.16;
   for (const right of [false, true]) {
     const shift = right ? passed * 1.12 + 300 : passed;
     const x = right ? w - width + hidden - tilt : -hidden - tilt;

@@ -36,7 +36,8 @@ import {
   projectsSpot,
   updateProjects,
 } from './scenes/projects/projects';
-import { drawJellyfish, drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba, skillsLeft } from './scenes/road';
+import { drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba, skillsLeft, updateRoad } from './scenes/road/road';
+import { drawJellyfish } from './scenes/road/water';
 import { boxCovers } from './scenes/skills/box';
 import {
   drawSkillsWorld,
@@ -98,6 +99,7 @@ function drawPage(dt: number, time: number) {
   enter(placeNow());
   updateProjects(dt, place === 'hero' ? openingProgress() : undefined);
   updateSkills(dt, time, place === 'room');
+  updateRoad(dt);
 
   world.setTransform(view.worldDensity, 0, 0, view.worldDensity, 0, 0);
   world.clearRect(0, 0, view.w, view.h);

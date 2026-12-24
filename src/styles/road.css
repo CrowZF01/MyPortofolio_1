@@ -1,108 +1,300 @@
-/* the road: a title that stays, and the steps going by */
+/* the road: a title that stays, and a road that winds down past every step */
 #road {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
-  gap: 5vw;
-  padding-block: 18vh max(32vh, 290px);
+  grid-template-columns: minmax(0,36fr) minmax(0,64fr);
+  gap: 3vw;
+  padding-block: 18vh max(32vh,290px);
 }
 
-#road>div {
+#road>div:first-child {
   isolation: isolate;
-}
-
-#road>div::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -60px -70px;
-  background: radial-gradient(closest-side, rgba(32, 25, 112, .92), rgba(32, 25, 112, .72) 60%, transparent);
-}
-
-#road>div {
   position: sticky;
   top: 18vh;
   align-self: start;
 }
 
-#road h2 {
-  font-size: clamp(36px, 4.6vw, 68px);
+#road>div:first-child::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -60px -70px;
+  background: radial-gradient(closest-side,rgba(32,25,112,.92),rgba(32,25,112,.72) 60%,transparent);
 }
 
-#road>div p {
+#road h2 {
+  font-size: clamp(36px,4.6vw,68px);
+}
+
+#road>div:first-child p {
   margin-top: 14px;
   font-size: 20px;
   max-width: 24em;
   color: var(--soft);
 }
 
+/* ---------- the line itself, from its dark edge up to the light on top ---------- */
+.wy {
+  position: relative;
+}
+
+#way {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+#way path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+#way .edge {
+  stroke: #2A2380;
+  stroke-width: 46;
+  opacity: .75;
+}
+
+#way .side {
+  stroke: #C99AB0;
+  stroke-width: 36;
+}
+
+#way .sand {
+  stroke: #E9C9A8;
+  stroke-width: 28;
+}
+
+#way .dots {
+  stroke: #C08F9C;
+  stroke-width: 5;
+  stroke-dasharray: 1 26;
+}
+
+#way .lit {
+  stroke: #D9FBFF;
+  stroke-width: 5;
+}
+
+#way .wide {
+  stroke: #8FE4FF;
+  stroke-width: 20;
+  opacity: .32;
+}
+
+/* ---------- the steps ---------- */
 #path {
+  position: relative;
   list-style: none;
   margin: 0;
-  padding: 38px 40px 38px 44px;
-  background: rgba(34, 27, 116, .88);
+  padding: 0;
 }
 
 #path li {
   position: relative;
   display: grid;
-  grid-template-columns: 172px minmax(0, 1fr);
-  gap: 20px;
-  padding: 0 0 34px 34px;
-  border-left: 2px solid rgba(174, 180, 255, .4);
+  grid-template-columns: minmax(0,2fr) minmax(0,3fr);
+  align-items: center;
+  gap: 22px;
+  width: 86%;
+  min-height: min(33vh,300px);
 }
 
-#path li:last-child {
-  padding-bottom: 0;
+#path .right {
+  margin-left: 14%;
+  grid-template-columns: minmax(0,3fr) minmax(0,2fr);
 }
 
-#path li::before {
+.right .ob {
+  order: 2;
+}
+
+/* a thing on its rock. It wakes up when the light of the road has come this far */
+.ob {
+  position: relative;
+  display: block;
+  height: min(31vh,280px);
+}
+
+.ob::before {
   content: '';
   position: absolute;
-  left: -8px;
-  top: 8px;
-  width: 14px;
-  height: 14px;
-  background: var(--ember);
-  transform: rotate(45deg);
+  left: 50%;
+  top: 42%;
+  width: 120%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side,rgba(255,226,168,.55),transparent);
+  opacity: 0;
+  transition: opacity .6s;
 }
 
-#path time {
+.ob img {
+  position: absolute;
+  left: 50%;
+  max-width: none;
+  translate: -50% 0;
+  filter: brightness(.68) saturate(.7);
+  transition: filter .5s;
+}
+
+.ob .rk {
+  bottom: 0;
+  height: 34%;
+}
+
+.ob .th {
+  bottom: 17%;
+  height: 80%;
+  animation: hover 4.6s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+/* a weapon stands with its point in the rock */
+.planted .th {
+  bottom: 15%;
+  height: 92%;
+  rotate: 180deg;
+}
+
+@keyframes hover {
+  50% {
+    translate: -50% -9px;
+  }
+}
+
+.hit .ob::before {
+  opacity: 1;
+}
+
+.hit .ob img {
+  filter: none;
+}
+
+.hit .ob:not(.planted) .th {
+  animation-play-state: running;
+}
+
+.ct {
+  position: relative;
+  padding: 18px 26px 20px;
+  background: rgba(34,27,116,.9);
+  clip-path: polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);
+  opacity: .62;
+  transition: opacity .5s;
+}
+
+.hit .ct {
+  opacity: 1;
+}
+
+.ct time {
+  display: block;
   font-weight: 600;
   font-size: 17px;
-  line-height: 30px;
-  color: var(--mist);
+  color: #FFB98F;
 }
 
-#path h3 {
-  font-size: 26px;
-  line-height: 30px;
+.ct h3 {
+  margin-top: 2px;
+  font-size: clamp(22px,1.75vw,30px);
 }
 
-#path p {
+.ct p {
   margin-top: 6px;
   font-size: 18px;
+  line-height: 1.45;
   color: var(--soft);
+}
+
+/* the lamp at the end */
+#path .go {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  width: 100%;
+  min-height: 200px;
+}
+
+.go img {
+  height: 170px;
+  width: auto;
+}
+
+.go p {
+  padding: 8px 18px;
+  margin-bottom: 34px;
+  background: rgba(34,27,116,.9);
+  font: 700 21px/1.3 var(--d);
 }
 
 @media (max-width: 820px) {
   #road {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0,1fr);
     gap: 40px;
     padding-block: 14vh;
   }
 
-  #road>div {
+  #road>div:first-child {
     position: relative;
     top: 0;
   }
 
-  #path {
-    padding: 28px 20px 28px 30px;
+  #way .edge {
+    stroke-width: 30;
   }
 
-  #path li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-    padding-left: 26px;
+  #way .side {
+    stroke-width: 22;
+  }
+
+  #way .sand {
+    stroke-width: 16;
+  }
+
+  #way .wide {
+    stroke-width: 14;
+  }
+
+  #path li:not(.go) {
+    width: 100%;
+    margin: 0;
+    grid-template-columns: 104px minmax(0,1fr);
+    gap: 12px;
+    min-height: 0;
+    padding-bottom: 26px;
+  }
+
+  #path .go {
+    padding-bottom: 26px;
+  }
+
+  .right .ob {
+    order: 0;
+  }
+
+  .ob {
+    height: 150px;
+  }
+
+  .ct {
+    padding: 14px 18px 16px;
+  }
+
+  .ct h3 {
+    font-size: 22px;
+  }
+
+  .ct p {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob .th {
+    animation: none;
   }
 }
