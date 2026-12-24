@@ -25,7 +25,7 @@ section.querySelector('#wl')!.innerHTML = SKILLS.map((s, i) => {
   const [x, y] = BRANCHES[i][BRANCHES[i].length - 1];
   return `
   <button type="button" class="wn" style="left:${x * 100}%;top:${y * 100}%;--c:${s.colour}">
-    <b>${s.name}</b><small>${s.tools.join(', ')}</small>
+    <b>${s.name}</b>
   </button>`;
 }).join('');
 const worlds = [...section.querySelectorAll('.wn')];

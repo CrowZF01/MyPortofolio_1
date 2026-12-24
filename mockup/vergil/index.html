@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleport Vergil</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; background: #1c1660; color: #f1f0ff; font: 17px/1.5 'Albert Sans', system-ui, sans-serif; }
+  main { max-width: 1100px; margin: auto; }
+  h1 { margin: 0 0 14px; font: 900 32px/1.1 Cinzel, Georgia, serif; }
+  canvas { display: block; width: 100%; background: #000; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 16px; background: #130e40; }
+  button { min-height: 44px; padding: 0 20px; border: 0; background: #ff8a4c; color: #130e40; font: inherit; font-weight: 700; cursor: pointer; }
+  #slow { background: #3b33a6; color: #f1f0ff; }
+  #slow[aria-pressed='true'] { background: #8fe4ff; color: #130e40; }
+  label { flex: 1 1 200px; display: flex; gap: 12px; align-items: center; }
+  input { flex: 1; min-width: 0; height: 44px; accent-color: #8fe4ff; }
+  output { min-width: 5em; text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teleport Vergil</h1>
+  <canvas id="stage" width="1280" height="720" role="img" aria-label="Shiba memecah layar dengan sebelas tebasan lalu muncul di halaman lain"></canvas>
+  <div class="controls">
+    <button type="button" id="play">Putar ulang</button>
+    <button type="button" id="slow" aria-pressed="false">Pelan</button>
+    <label for="time">Geser <input type="range" id="time" min="0" max="1000" value="0"></label>
+    <output id="shown" for="time"></output>
+  </div>
+</main>
+<script src="vergil.js"></script>
+</body>
+</html>

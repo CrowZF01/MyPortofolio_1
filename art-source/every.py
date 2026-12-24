@@ -86,6 +86,7 @@ def draw(name,f):
     elif w!='ears':WW=wm(M);P['wf']=lambda K:WE[w](WW,K)
     RR=shiba2(M,P,empty(dx,0,0,math.radians(P['th'])));ortho(x,z,sw)
     if w=='ears':saya(M,RR,out_)
+    elif cam!='camp':saya(M,RR,0)  # busy with something else, so the katana stays on his hip
     if name in('camp-cast','camp-gust') and not small:
         bpy.context.view_layer.update();json.dump([[round(((o.matrix_world@Vector(v)).x+.25)/5.8+.5,3),round(.5-((o.matrix_world@Vector(v)).z-1.75)/4.35,3)] for o,v in HANDS],open(f'r6/{name}_{f:02d}.json','w'))
     toon(out,W_//3 if small else W_,H_//3 if small else H_)

@@ -30,7 +30,7 @@ for n,c in C.items():
         if best is None or mw*(y+rh)<best[0]:best=(mw*(y+rh),mw,y+rh,pos)
     _,mw,mh,pos=best;S=Image.new('RGBA',(mw,mh))
     for i,im in enumerate(ims):S.paste(im.crop(bb[i]),pos[i])
-    S.save(f'{out}a-{n}.webp','WEBP',quality=84,method=5);tot+=os.path.getsize(f'{out}a-{n}.webp')
+    S.save(f'{out}a-{n}.webp','WEBP',quality=76,method=6,alpha_quality=70);tot+=os.path.getsize(f'{out}a-{n}.webp')
     x,z,cw=CAM[c];A[n]=dict(w=W,h=H,x=x,z=z,cw=cw,f=[[*pos[i],bb[i][2]-bb[i][0],bb[i][3]-bb[i][1],bb[i][0],bb[i][1]] for i in range(len(ims))])
 print('sheets',len(A),tot//1024,'KB')
 src=open('props21.py').read();P={};t2=0

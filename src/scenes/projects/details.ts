@@ -26,7 +26,7 @@ function open(i: number) {
   ];
   panel.innerHTML = `
     <a class="btn back" href="#arm-${i + 1}">Back to projects</a>
-    <div class="top gut" style="background-image:url(${picture(p.cover)})">
+    <div class="top gut" style="background-image:url(${picture(p.backdrop ?? p.cover)})">
       <div>
         <h2 tabindex="-1">${p.name}</h2>
         <p>${p.line}</p>

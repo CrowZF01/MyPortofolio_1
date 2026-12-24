@@ -10,7 +10,7 @@
   height: 340vh;
 }
 
-/* On a low window the tree is smaller, and moves right so the words under Web are not cut off. */
+/* On a low window the tree is smaller, and moves right so the leftmost world is not cut off. */
 #room {
   --left: 1vw;
   --tree: min(100vh - 84px,61vw);
@@ -51,30 +51,17 @@
   text-align: center;
 }
 
-.wn b,
-.wn small {
+.wn b {
   display: block;
   margin-inline: auto;
   width: fit-content;
   background: rgba(34,27,116,.9);
   padding: 5px 13px;
-}
-
-.wn b {
   white-space: nowrap;
   font: 700 20px/1.2 var(--d);
-  padding-bottom: 1px;
 }
 
-.wn small {
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--soft);
-  padding-top: 2px;
-}
-
-.wn[aria-pressed=true] b,
-.wn[aria-pressed=true] small {
+.wn[aria-pressed=true] b {
   background: var(--c);
   color: #17124A;
 }
@@ -419,10 +406,6 @@
     margin-left: -90px;
     margin-top: -36px;
     padding-top: 78px;
-  }
-
-  .wn small {
-    display: none;
   }
 
   .wn b {

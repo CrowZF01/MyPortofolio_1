@@ -8,6 +8,8 @@ export interface Project {
   weapon: Weapon;
   /** Pictures are names of .webp files in public/img. */
   cover: string;
+  /** Behind the title on its own page: a photo without words. The cover, unless there is one. */
+  backdrop?: string;
   gallery: string[];
   line: string;
   result: string;
@@ -29,7 +31,8 @@ export const PROJECTS: Project[] = [
     name: 'VLR Agent',
     weapon: 'shard',
     cover: 'p-vlr',
-    gallery: ['d-vlr', 'd-vlr2'],
+    backdrop: 'b-vlr',
+    gallery: ['p-vlr', 'd-vlr'],
     line: 'Pick a Valorant map, and it recommends the agents pro teams would take next.',
     result: '91.1%',
     resultText: 'of the time, the real pro pick is in its top three. Guessing the most-picked agents gets 78.6%.',
@@ -63,7 +66,8 @@ export const PROJECTS: Project[] = [
     name: 'Acrolia Homestay',
     weapon: 'key',
     cover: 'p-home',
-    gallery: ['d-home', 'd-home2', 'd-home3'],
+    backdrop: 'b-home',
+    gallery: ['p-home', 'd-home', 'd-home2', 'd-home3'],
     line: 'The website of a real family homestay, one minute on foot from Malioboro.',
     result: 'Live',
     resultText: 'and used by a real client: one house, three bedrooms, six to eight guests.',
@@ -72,7 +76,7 @@ export const PROJECTS: Project[] = [
     part: 'All of it: design, build and launch.',
     builtWith: 'HTML, CSS, JavaScript, Supabase',
     links: [
-      { text: 'Visit the site', url: 'https://homestay-1-simple-web.vercel.app' },
+      { text: 'Visit the site', url: 'https://acrolia-homestay.vercel.app' },
       { text: 'Read the code', url: repo('Homestay_1_Simple_Web') },
     ],
   },
@@ -81,7 +85,8 @@ export const PROJECTS: Project[] = [
     name: 'Imar Salon',
     weapon: 'scissors',
     cover: 'p-imar',
-    gallery: ['d-imar'],
+    backdrop: 'b-imar',
+    gallery: ['p-imar', 'd-imar'],
     line: 'A salon website with an assistant that knows the price list.',
     result: 'Live',
     resultText: 'for a real salon in Yogyakarta, with prices, reviews and a chat assistant.',
@@ -90,7 +95,7 @@ export const PROJECTS: Project[] = [
     part: 'All of it: design, site, database and assistant.',
     builtWith: 'JavaScript, Supabase, GPT-4o mini',
     links: [
-      { text: 'Visit the site', url: 'https://saloon-1-simple-web.vercel.app' },
+      { text: 'Visit the site', url: 'https://imar-saloon.vercel.app' },
       { text: 'Read the code', url: repo('Saloon_1_Simple_Web') },
     ],
   },
@@ -105,7 +110,7 @@ export const PROJECTS: Project[] = [
     resultText: 'Indonesian stocks, tested on every half-year window from 2018 to 2026.',
     problem: 'One backtest can look good by luck, and it is tempting to stop there.',
     decision: 'Retrain and test on every window, then report the losses as well as the wins.',
-    part: 'Research project. My exact part goes here.',
+    part: 'Most of it: the pipeline, the tests and the charts, with one teammate.',
     builtWith: 'Python, scikit-learn, vectorbt',
     links: [{ text: 'Read the research', url: repo('Artikel_AiTrad') }],
   },
