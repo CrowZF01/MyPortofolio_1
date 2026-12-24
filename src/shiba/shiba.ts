@@ -33,14 +33,16 @@ export interface Pose extends Spot {
 /** One frame of one movement. */
 interface Picture { name: SheetName; frame: number }
 
-/** 1 when he is here, 0 while a portal has him. The teleport changes it. */
-export const presence = { size: 1 };
+/** False while he travels through a cut in the air: then the teleport draws him, and his place on the page is empty. */
+export const presence = { here: true };
 
 let pose: Pose = { x: 0, y: 0, size: 100, move: 'idle' };
 export const shibaPose = () => pose;
 let opacity = 0;
 let facing = 1;
 let clock = 0;
+/** Which frame he shows when he stands still. */
+export const idleFrame = () => clock;
 /** Seconds since the attack began, or -1. */
 let attacking = -1;
 /** Which of the three attacks it is, or -1 before the first. */
@@ -126,7 +128,7 @@ export const take = (next: Weapon) => {
 /** One weapon turns into the next in a puff of dust and sparks. */
 function hold(next: Weapon) {
   if (next === weapon) return;
-  if (opacity > 0.5 && presence.size === 1) {
+  if (opacity > 0.5 && presence.here) {
     const middle = pose.y - pose.size;
     const { colour } = WEAPONS[next === 'sword' ? weapon : next];
     addDust(pose.x, middle, 12, 130);
@@ -147,7 +149,10 @@ export function drawShiba(dt: number, next: Pose) {
   const now = nextPicture(dt);
   if (still) now.frame = 0;
 
-  if (pose.grounded && presence.size > 0.9) {
+  sinceLanding += dt;
+  if (!presence.here) return;
+
+  if (pose.grounded) {
     c.globalAlpha = 0.4 * opacity;
     c.fillStyle = '#1B1560';
     c.beginPath();
@@ -156,14 +161,12 @@ export function drawShiba(dt: number, next: Pose) {
   }
 
   c.save();
-  const away = 1 - presence.size;
-  c.translate(x, y - size * 0.95 * away);
-  c.rotate((pose.tilt ?? 0) + away * 5);
-  sinceLanding += dt;
+  c.translate(x, y);
+  c.rotate(pose.tilt ?? 0);
   const bounce =
     sinceLanding < 0.7 && !still ? 1 - 0.2 * Math.exp(-sinceLanding * 6.5) * Math.cos(sinceLanding * 19) : 1;
   const tall = (pose.stretch ?? 1) * bounce;
-  c.scale(facing * presence.size * (2 - tall), presence.size * tall);
+  c.scale(facing * (2 - tall), tall);
   c.globalCompositeOperation = 'lighter';
   c.globalAlpha = 0.3 * opacity;
   c.drawImage(coldGlow, -size * 1.9, -size * 2.9, size * 3.8, size * 3.8);

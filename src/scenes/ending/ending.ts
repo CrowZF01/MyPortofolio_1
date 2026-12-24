@@ -4,7 +4,7 @@ import { clamp, ease, type Point, smooth, still } from '../../engine/maths';
 import { pointer } from '../../engine/pointer';
 import { bottomOf, topOf, track } from '../../engine/scroll';
 import { small, view } from '../../engine/view';
-import { presence } from '../../shiba/shiba';
+import { presence, type Spot } from '../../shiba/shiba';
 import { drawCampfire, heat, startSmoke } from './campfire';
 import { drawCamper, drawHearts, giveHearts, loadCamper, perform } from './camper';
 import { drawOutside } from './sky';
@@ -43,7 +43,8 @@ const caves: HTMLCanvasElement[] = [];
 const trees: HTMLCanvasElement[] = [];
 let asked = false;
 
-function prepare() {
+/** One step of the preparation. True when the whole scene can be drawn. */
+export function prepareEnding() {
   const cave = load('mouth-a');
   const light = load('mouth-b');
   const tree = load('stree');
@@ -96,20 +97,22 @@ export const endingArrived = () => smooth(view.h * 1.32, view.h * 0.78, topOf(se
 export const endingPlace = () =>
   small() ? section.offsetTop : document.documentElement.scrollHeight - view.h;
 
-/** The middle of the shiba in the window, once this is what is on screen. */
-let camper: Point | null = null;
-export function camperInWindow(): Point | null {
+/** Where the shiba sits in the window, once this is what is on screen. */
+let camper: Spot | null = null;
+export function camperInWindow(): Spot | null {
   const top = topOf(section);
-  return camper && top < view.h * 0.4 ? [camper[0], camper[1] + top] : null;
+  return camper && top < view.h * 0.4 ? { ...camper, y: camper.y + top } : null;
 }
 
 /* ---------- the picture ---------- */
 let greeted = false;
+let prepared = false;
+export const endingReady = () => prepared;
 
 export function drawEnding(dt: number, time: number) {
   const top = topOf(section);
   if (top > view.h * 4) return;
-  const prepared = prepare();
+  prepared = prepareEnding();
   if (top >= view.h * 1.1) return;
 
   const w = section.clientWidth;
@@ -146,7 +149,7 @@ export function drawEnding(dt: number, time: number) {
   c.globalCompositeOperation = 'source-over';
 
   drawCampfire(v, windOnFire());
-  if (!greeted && top < view.h * 0.15 && presence.size === 1 && !still) {
+  if (!greeted && top < view.h * 0.15 && presence.here && !still) {
     greeted = true;
     perform('wave');
   }
@@ -164,7 +167,7 @@ function look(dt: number, time: number, w: number, h: number, density: number): 
   const picture = { x: (w - pw) / 2 - pointer.tiltX * 8, y: h - pw * ratio, w: pw, h: pw * ratio };
   const at = ([x, y]: Point) => ({ x: picture.x + x * picture.w, y: picture.y + y * picture.h });
   const dog = { ...at(DOG), unit: UNIT * pw * 1.08 };
-  camper = [dog.x, dog.y - dog.unit * 1.2];
+  camper = { x: dog.x, y: dog.y, size: dog.unit };
   return {
     c,
     dt,

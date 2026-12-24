@@ -167,6 +167,8 @@ export function atWork(dt: number, last: Spot): Pose {
 }
 /** He is somewhere else now. */
 export const leaveWork = (last: Spot) => putBack(last);
+/** He is gone at once, so the weapon is simply back on its hook. */
+export const quitWork = tidyUp;
 
 /** The ferns he landed between sink away as the workshop comes up. */
 export const fernsLeft = () => clamp(topOf(section) / (view.h * 0.4) - 1.5);

@@ -82,7 +82,7 @@ export function arm(weapon: Weapon) {
 /** Which of the three attacks can be shown already. The first always counts. */
 export const readyAttacks = (weapon: Weapon) => [0, 1, 2].filter((i) => !i || has(sheetOf(weapon, 'attack', i)));
 
-for (const name of ['idle', 'slash', 'jump', 'dive', 'sky', 'fly', 'run', 'free-run', 'free-grab'] as const) fetchSheet(name);
+for (const name of ['idle', 'slash', 'draw', 'jump', 'dive', 'sky', 'fly', 'run', 'free-run', 'free-grab'] as const) fetchSheet(name);
 
 /** Once the opening is on screen the rest can come. A phone waits until each part is near, to save data and memory. */
 export function fetchTheRest() {

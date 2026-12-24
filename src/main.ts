@@ -19,7 +19,7 @@ import { progress, track, updateScroll } from './engine/scroll';
 import { drawSky } from './engine/sky';
 import { front, pace, resize, stage, stageCanvas, view, world } from './engine/view';
 import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
-import { camperInWindow, drawEnding, endingArrived, inEnding } from './scenes/ending/ending';
+import { camperInWindow, drawEnding, endingArrived, endingReady, inEnding } from './scenes/ending/ending';
 import { drawHall } from './scenes/hall';
 import { drawOpeningStage, drawOpeningWorld, hallRise, openingProgress, openingSky, updateOpening } from './scenes/opening/opening';
 import { startTitle } from './scenes/opening/title';
@@ -34,6 +34,7 @@ import {
   leaveWork,
   pastOpening,
   projectsSpot,
+  quitWork,
   updateProjects,
 } from './scenes/projects/projects';
 import { drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba, skillsLeft, updateRoad } from './scenes/road/road';
@@ -89,7 +90,7 @@ function frame(now: number) {
 
   front.clearRect(0, 0, view.w, view.h);
   drawHits(dt);
-  drawTeleport(dt, time);
+  drawTeleport(time);
   drawButterfly(time);
   requestAnimationFrame(frame);
 }
@@ -147,10 +148,9 @@ const spotNow = () => {
 function drawPageStage(dt: number, time: number) {
   const before = shibaPose();
   let pose = travel(dt, SPOTS, spotNow(), before, teleporting());
-  if (!teleporting()) {
-    if (headingTo() === 0 && !leaping()) pose = atWork(dt, before);
-    else leaveWork(before);
-  }
+  if (teleporting()) quitWork();
+  else if (headingTo() === 0 && !leaping()) pose = atWork(dt, before);
+  else leaveWork(before);
   // In front of the page, except in the opening, on the road and behind an open box, where the words matter more.
   stageCanvas.style.zIndex = (headingTo() === ROAD && !leaping()) || boxCovers() ? '' : '5';
   const ferns = place === 'arm' ? fernsLeft() : 0;
@@ -161,10 +161,10 @@ function drawPageStage(dt: number, time: number) {
   drawFerns(time, 'short', ferns);
 }
 
-teleportFollows(() => {
-  const { x, y, size } = shibaPose();
-  return camperInWindow() ?? [x, y - size * 0.95];
-});
+teleportFollows(
+  () => camperInWindow() ?? shibaPose(),
+  () => !inEnding() || endingReady(),
+);
 
 // Every click cuts the air, and makes the shiba attack. A finger does it only with a tap, so swiping stays calm.
 // The one exception is the opening, where every touch cuts.

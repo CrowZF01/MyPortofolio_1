@@ -77,21 +77,12 @@ export function drawCamper(v: EndingView) {
   }
   frame = Math.floor(passed) % ACTS[act].frames;
 
-  if (presence.size > 0.01) {
-    c.save();
-    if (presence.size !== 1) {
-      const middle = y - unit * 1.2;
-      c.translate(x, middle);
-      c.rotate((1 - presence.size) * 5);
-      c.scale(presence.size, presence.size);
-      c.translate(-x, -middle);
-    }
-    c.translate(b.x + 3.15 * unit, b.y + 3.925 * unit); // the middle of the 3D scene
-    if (drawFrame(c, `camp-${act}`, frame, unit)) shown = [`camp-${act}`, frame];
-    else drawFrame(c, ...shown, unit);
-    c.restore();
-  }
-  c.globalAlpha = 1;
+  if (!presence.here) return;
+  c.save();
+  c.translate(b.x + 3.15 * unit, b.y + 3.925 * unit); // the middle of the 3D scene
+  if (drawFrame(c, `camp-${act}`, frame, unit)) shown = [`camp-${act}`, frame];
+  else drawFrame(c, ...shown, unit);
+  c.restore();
 }
 
 /** Hearts and paw prints float up after a pat. */
