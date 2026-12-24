@@ -8,6 +8,7 @@ import './styles/details.css';
 import './styles/skills.css';
 import './styles/road.css';
 import './styles/album.css';
+import './styles/ending.css';
 import './links';
 import { drawFerns } from './engine/air';
 import { drawButterfly } from './engine/butterfly';
@@ -18,6 +19,7 @@ import { progress, track, updateScroll } from './engine/scroll';
 import { drawSky } from './engine/sky';
 import { front, resize, stage, stageCanvas, view, world } from './engine/view';
 import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
+import { camperInWindow, drawEnding, endingArrived, inEnding } from './scenes/ending/ending';
 import { drawHall } from './scenes/hall';
 import { drawOpeningStage, drawOpeningWorld, hallRise, openingSky, updateOpening } from './scenes/opening/opening';
 import { startTitle } from './scenes/opening/title';
@@ -33,16 +35,17 @@ import {
 } from './scenes/projects/projects';
 import { drawJellyfish, drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba } from './scenes/road';
 import { inSkills, skillsArrived, skillsSpot, skillsWantShiba, updateSkills } from './scenes/skills/skills';
+import { drawTeleport, teleportFollows, teleporting } from './scenes/teleport';
 import { arm } from './shiba/sheets';
 import { attackOnClick, drawShiba, shibaPose } from './shiba/shiba';
 import { headingTo, leaping, resetTravel, travel } from './shiba/travel';
 
-const page = document.querySelector('main')!;
+const page = document.body;
 const bar = document.querySelector<HTMLElement>('#bar')!;
 track(page);
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav a.l')];
-type Place = 'hero' | 'arm' | 'room' | 'road' | 'part';
+type Place = 'hero' | 'arm' | 'room' | 'road' | 'part' | 'end';
 let place: Place | '' = '';
 function enter(next: Place) {
   if (next === place) return;
@@ -52,6 +55,7 @@ function enter(next: Place) {
 
 function placeNow(): Place {
   if (!pastOpening()) return 'hero';
+  if (inEnding()) return 'end';
   if (inAlbum()) return 'part';
   if (inRoad()) return 'road';
   return inSkills() ? 'room' : 'arm';
@@ -71,6 +75,7 @@ function frame(now: number) {
 
   front.clearRect(0, 0, view.w, view.h);
   drawHits(dt);
+  drawTeleport(dt, time);
   drawButterfly(time);
   requestAnimationFrame(frame);
 }
@@ -88,13 +93,14 @@ function drawPage(dt: number, time: number) {
   drawHall(time, hallRise(), hallCamera(), hallVeil(), 1 - skillsArrived());
   const water = roadArrived() * (1 - albumArrived());
   drawRoadWorld(water);
-  drawAlbumWorld(time, albumArrived());
+  drawAlbumWorld(time, albumArrived() * (1 - endingArrived()));
 
   drawSky(dt, [
     ...openingSky(),
     ['skills', skillsArrived()],
     ['road', roadArrived()],
     ['album', albumArrived()],
+    ['ending', endingArrived()],
   ]);
 
   drawJellyfish(dt, water);
@@ -105,6 +111,8 @@ function drawPage(dt: number, time: number) {
     stageCanvas.style.zIndex = '';
     drawOpeningStage(dt, time);
   } else drawPageStage(dt, time);
+
+  drawEnding(dt, time);
 
   bar.style.transform = `scaleX(${progress(page)})`;
 }
@@ -120,7 +128,7 @@ const spotNow = () => {
 };
 
 function drawPageStage(dt: number, time: number) {
-  const pose = travel(dt, SPOTS, spotNow(), shibaPose());
+  const pose = travel(dt, SPOTS, spotNow(), shibaPose(), teleporting());
   // In front of the page, except in the opening and on the road, where the words matter more.
   stageCanvas.style.zIndex = headingTo() === ROAD && !leaping() ? '' : '5';
   const ferns = place === 'arm' ? fernsLeft() : 0;
@@ -130,20 +138,25 @@ function drawPageStage(dt: number, time: number) {
   drawFerns(time, 'short', ferns);
 }
 
+teleportFollows(() => {
+  const { x, y, size } = shibaPose();
+  return camperInWindow() ?? [x, y - size * 0.95];
+});
+
 // Every click cuts the air, and makes the shiba attack. A finger does it only with a tap, so swiping stays calm.
 // The one exception is the opening, where every touch cuts.
 addEventListener(
   'pointerdown',
   (e) => {
     if (covered()) return;
-    if (e.pointerType !== 'touch') attackOnClick();
+    if (e.pointerType !== 'touch' && place !== 'end') attackOnClick();
     if (e.pointerType !== 'touch' || place === 'hero') cutAir(e.clientX, e.clientY);
   },
   { passive: true },
 );
 addEventListener('click', (e) => {
   if ((e as PointerEvent).pointerType !== 'touch' || covered()) return;
-  attackOnClick();
+  if (place !== 'end') attackOnClick();
   if (place !== 'hero') cutAir(e.clientX, e.clientY);
 });
 

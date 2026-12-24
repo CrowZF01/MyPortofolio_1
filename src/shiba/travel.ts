@@ -38,11 +38,14 @@ export function resetTravel() {
 /** Never start a leap far outside the window, it would take too long to come into view. */
 const keepNear = ({ x, y, size }: Spot): Spot => ({ x, y: clamp(y, -size * 0.4, view.h + size * 2), size });
 
-/** `spots` are all his places in page order, `wanted` the one that belongs to what is on screen now. */
-export function travel(dt: number, spots: (() => Spot)[], wanted: number, last: Pose): Pose {
+/**
+ * `spots` are all his places in page order, `wanted` the one that belongs to what is on screen now.
+ * With `atOnce` he is simply there, without a leap.
+ */
+export function travel(dt: number, spots: (() => Spot)[], wanted: number, last: Pose, atOnce: boolean): Pose {
   const jumped = lastScroll !== null && Math.abs(scroll.y - lastScroll) > view.h * 0.9;
   lastScroll = scroll.y;
-  if (still || jumped) {
+  if (still || jumped || atOnce) {
     leap = null;
     place = wanted;
   } else if (wanted !== headingTo()) startLeap(spots, wanted, last);

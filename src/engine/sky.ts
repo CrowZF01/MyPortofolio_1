@@ -21,6 +21,7 @@ const SKIES = {
   skills: palette('#3631AA', '#7560DA', '#BF69C9', '#CFC4FF', 0.6, 0.55, 0.5),
   road: palette('#2C7FD0', '#38AFD6', '#5B52CC', '#DFFFF8', 0.5, 0.62, 0.36),
   album: palette('#4A3FC4', '#A67CF0', '#F08FC4', '#FFE1F2', 0.6, 0.6, 0.44),
+  ending: palette('#2E2A96', '#4A3FB4', '#5B49BC', '#B9A8FF', 0.5, 0.3, 0.1),
 };
 export type Sky = keyof typeof SKIES;
 

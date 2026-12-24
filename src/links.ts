@@ -1,16 +1,29 @@
+import { still } from './engine/maths';
 import { goTo } from './engine/scroll';
 import { view } from './engine/view';
+import { endingPlace } from './scenes/ending/ending';
+import { replayOpening } from './scenes/opening/opening';
 import { placeOf } from './scenes/projects/projects';
+import { teleport } from './scenes/teleport';
 
-/** Links and tabs that lead to a part of this page glide there. */
-document.querySelectorAll('.nav, main').forEach((area) => area.addEventListener('click', (e) => {
-  const link = (e.target as Element).closest<HTMLElement>('a[href^="#"], [data-tab]');
-  if (!link) return;
-  e.preventDefault();
-  if (link.dataset.tab) return goTo(placeOf(Number(link.dataset.tab)), true);
-  // A part that is not built yet has no section, so its link stays quiet.
-  const target = document.querySelector<HTMLElement>((link as HTMLAnchorElement).hash);
-  if (!target) return;
-  const places: Record<string, number> = { arm: placeOf(0), part: target.offsetTop + view.h * 0.05 };
-  goTo(places[target.id] ?? target.offsetTop, true);
-}));
+/** Where a part of the page is best seen. */
+function placeOfPart(part: HTMLElement) {
+  if (part.id === 'arm') return placeOf(0);
+  if (part.id === 'part') return part.offsetTop + view.h * 0.05;
+  if (part.id === 'end') return endingPlace();
+  return part.offsetTop;
+}
+
+/** Links and tabs that lead to a part of this page glide there, or teleport when it is far. */
+document.querySelectorAll('.nav, main, footer').forEach((area) =>
+  area.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLElement>('a[href^="#"], [data-tab]');
+    if (!link) return;
+    e.preventDefault();
+    if (link.dataset.tab) return goTo(placeOf(Number(link.dataset.tab)), true);
+    const part = document.querySelector<HTMLElement>((link as HTMLAnchorElement).hash)!;
+    const place = placeOfPart(part);
+    if (still || Math.abs(place - scrollY) <= view.h * 1.6) goTo(place, true);
+    else teleport(place, part.id === 'hero' ? replayOpening : undefined);
+  }),
+);

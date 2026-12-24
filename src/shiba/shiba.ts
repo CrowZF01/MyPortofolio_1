@@ -30,6 +30,9 @@ export interface Pose extends Spot {
   weapon?: Weapon;
 }
 
+/** 1 when he is here, 0 while a portal has him. The teleport changes it. */
+export const presence = { size: 1 };
+
 let pose: Pose = { x: 0, y: 0, size: 100, move: 'idle' };
 export const shibaPose = () => pose;
 let opacity = 0;
@@ -105,7 +108,7 @@ function nextPicture(dt: number): Picture {
 /** One weapon turns into the next in a puff of dust and sparks. */
 function hold(next: Weapon) {
   if (next === weapon) return;
-  if (opacity > 0.5) {
+  if (opacity > 0.5 && presence.size === 1) {
     const middle = pose.y - pose.size;
     const { colour } = WEAPONS[next === 'sword' ? weapon : next];
     addDust(pose.x, middle, 12, 130);
@@ -133,7 +136,7 @@ export function drawShiba(dt: number, next: Pose) {
   shown = now;
   blend = Math.min(1, blend + dt / 0.09);
 
-  if (pose.grounded) {
+  if (pose.grounded && presence.size > 0.9) {
     c.globalAlpha = 0.4 * opacity;
     c.fillStyle = '#1B1560';
     c.beginPath();
@@ -142,13 +145,14 @@ export function drawShiba(dt: number, next: Pose) {
   }
 
   c.save();
-  c.translate(x, y);
-  c.rotate(pose.tilt ?? 0);
+  const away = 1 - presence.size;
+  c.translate(x, y - size * 0.95 * away);
+  c.rotate((pose.tilt ?? 0) + away * 5);
   sinceLanding += dt;
   const bounce =
     sinceLanding < 0.7 && !still ? 1 - 0.2 * Math.exp(-sinceLanding * 6.5) * Math.cos(sinceLanding * 19) : 1;
   const tall = (pose.stretch ?? 1) * bounce;
-  c.scale(facing * (2 - tall), tall);
+  c.scale(facing * presence.size * (2 - tall), presence.size * tall);
   c.globalCompositeOperation = 'lighter';
   c.globalAlpha = 0.3 * opacity;
   c.drawImage(coldGlow, -size * 1.9, -size * 2.9, size * 3.8, size * 3.8);

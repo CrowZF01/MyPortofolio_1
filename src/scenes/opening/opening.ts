@@ -11,7 +11,7 @@ import { drawBonfire } from './bonfire';
 import { type CaveView, coverWithPage, drawCave, lookAtCave } from './cave';
 import { drawForest, drawWind } from './fall';
 import { flight, landing } from './flight';
-import { drawTitle, flashCut } from './title';
+import { drawTitle, flashCut, replayTitle } from './title';
 
 /** The first part of the page: a cave, a book, a cut in the page, and the drop behind it. */
 const section = document.querySelector<HTMLElement>('#hero')!;
@@ -49,6 +49,13 @@ function cutPage(dt: number) {
     flashCut();
   }
   tear = still ? open : mix(tear, open, ease(dt, 8));
+}
+
+/** The book is whole again and the name comes together once more. */
+export function replayOpening() {
+  uncut = true;
+  tear = 0;
+  replayTitle();
 }
 
 export function updateOpening(dt: number, time: number) {

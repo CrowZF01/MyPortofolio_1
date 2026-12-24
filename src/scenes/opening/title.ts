@@ -27,6 +27,16 @@ export function startTitle() {
   born = still ? 1 : performance.now();
 }
 
+/** The specks gather again, from all over the window. */
+export function replayTitle() {
+  born = performance.now();
+  for (const s of specks) {
+    s.x = view.w / 2 + (Math.random() - 0.5) * view.w;
+    s.y = view.h * Math.random();
+    s.vx = s.vy = 0;
+  }
+}
+
 /** The white streak along the cut. */
 export const flashCut = () => {
   flash = 1;

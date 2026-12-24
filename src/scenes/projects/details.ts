@@ -9,6 +9,7 @@ import { placeOf } from './projects';
 const panel = document.querySelector<HTMLElement>('#det')!;
 const nav = document.querySelector<HTMLElement>('.nav')!;
 const main = document.querySelector('main')!;
+const footer = document.querySelector('footer')!;
 const title = document.title;
 const picture = (name: string) => `${import.meta.env.BASE_URL}img/${name}.webp`;
 
@@ -44,7 +45,7 @@ function open(i: number) {
   panel.hidden = false;
   panel.scrollTop = 0;
   nav.hidden = true;
-  main.inert = true;
+  main.inert = footer.inert = true;
   document.body.style.overflow = 'hidden';
   document.title = `${p.name} | ${title}`;
   panel.querySelector('h2')!.focus({ preventScroll: true });
@@ -54,7 +55,7 @@ function close() {
   panel.hidden = true;
   panel.innerHTML = '';
   nav.hidden = false;
-  main.inert = false;
+  main.inert = footer.inert = false;
   document.body.style.overflow = '';
   document.title = title;
 }
