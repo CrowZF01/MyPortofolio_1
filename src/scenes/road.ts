@@ -17,6 +17,9 @@ section.querySelector('#path')!.innerHTML = [...ROAD]
   .map((s) => `<li><time>${s.when}</time><div><h3>${s.title}</h3><p>${s.text}</p></div></li>`)
   .join('');
 
+/** How much of the skills is still to be seen behind it, 0 to 1. */
+export const skillsLeft = () => 1 - smooth(view.h * 0.8, view.h * 0.2, topOf(section));
+
 /** This part fills more of the window than the one before it. */
 export const inRoad = () => topOf(section) <= view.h * 0.6;
 

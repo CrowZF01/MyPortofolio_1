@@ -1,8 +1,19 @@
 import { ease, mix, still } from './maths';
 import { view } from './view';
 
-/** `tiltX` and `tiltY` run from -1 to 1 and shift the layers a little; `dx` is how fast the pointer moves sideways. */
-export const pointer = { x: innerWidth * 0.6, y: innerHeight * 0.35, inside: false, tiltX: 0, tiltY: 0, dx: 0 };
+/**
+ * `tiltX` and `tiltY` run from -1 to 1 and shift the layers a little; `dx` is how fast the pointer moves sideways.
+ * `onControl` is true above a button, a link or a panel.
+ */
+export const pointer = {
+  x: innerWidth * 0.6,
+  y: innerHeight * 0.35,
+  inside: false,
+  onControl: false,
+  tiltX: 0,
+  tiltY: 0,
+  dx: 0,
+};
 
 addEventListener(
   'pointermove',
@@ -11,6 +22,7 @@ addEventListener(
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     pointer.inside = true;
+    pointer.onControl = e.target instanceof Element && !!e.target.closest('button, a, .sp');
   },
   { passive: true },
 );

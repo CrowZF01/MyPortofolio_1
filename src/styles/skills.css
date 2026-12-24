@@ -1,4 +1,4 @@
-/* skills: the tree on the left, what one world holds on the right */
+/* skills: the tree on the left; on the right a ring of isles, drawn on the canvas, and a box about one skill under it */
 @keyframes wdin {
   from {
     opacity: 0;
@@ -10,11 +10,23 @@
   height: 340vh;
 }
 
+/* On a low window the tree is smaller, and moves right so the words under Web are not cut off. */
+#room {
+  --left: 1vw;
+  --tree: min(100vh - 84px,61vw);
+}
+
+@media (min-width: 1241px) {
+  #room {
+    --left: max(1vw,calc(135px - 15.32vh));
+  }
+}
+
 #yg {
   position: absolute;
-  left: 1vw;
+  left: var(--left);
   top: calc(50% + 34px);
-  width: min(calc(100vh - 84px),61vw);
+  width: var(--tree);
   aspect-ratio: 1;
   transform: translateY(-50%);
 }
@@ -77,59 +89,148 @@
 
 #wb {
   position: absolute;
-  right: max(4vw,20px);
-  top: calc(50% + 34px);
-  transform: translateY(-50%);
-  width: min(33vw,520px);
+  left: calc(var(--left) + var(--tree) + 3vw);
+  right: 3vw;
+  top: 92px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
 }
 
 #wb h2 {
-  font-size: clamp(32px,3.3vw,52px);
-  margin-bottom: 18px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: clamp(28px,2.7vw,50px);
   text-shadow: 0 3px 30px rgba(30,22,100,.9);
 }
 
+/* the room for the ring; it can be turned by dragging anywhere in it */
+#ring {
+  flex: 1;
+  min-height: 0;
+  margin-top: clamp(20px,4.4vh,44px);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#ring.held {
+  cursor: grabbing;
+}
+
+#turn {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  display: flex;
+  gap: 6px;
+  margin: -54px 10px 10px 0;
+  pointer-events: auto;
+}
+
+#turn button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--pale);
+  color: #130E40;
+  font-weight: 700;
+  font-size: 17px;
+  clip-path: polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
+}
+
+#turn #more {
+  padding: 0 22px;
+}
+
+#turn button:hover,
+#turn button:focus-visible {
+  background: #FF8A4C;
+}
+
+#turn svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- the box ---------- */
+#wp {
+  display: grid;
+  overflow: hidden;
+  pointer-events: auto;
+  transition: height .5s cubic-bezier(.3,.9,.3,1);
+}
+
 .sp {
-  padding: 26px 28px 28px;
+  display: grid;
+  grid-template: auto auto minmax(0,1fr) auto / minmax(0,1fr) auto;
+  column-gap: 24px;
+  height: 100%;
+  padding: 16px 22px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c) transparent;
   background: rgba(34,27,116,.9);
   border-top: 4px solid var(--c);
   animation: wdin .35s cubic-bezier(.2,.9,.3,1);
 }
 
 .sp h3 {
-  font-size: clamp(26px,2.4vw,36px);
+  font-size: clamp(24px,2vw,36px);
   color: var(--c);
 }
 
 .sp p {
-  margin: 6px 0 16px;
-  font-size: 18px;
+  grid-row: 2;
+  margin: 2px 0 14px;
+  font-size: clamp(16px,1vw,18px);
 }
 
 .tl {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
-  margin-bottom: 20px;
+  max-width: 26vw;
+  margin-bottom: 10px;
 }
 
 .tl span {
-  padding: 6px 13px;
+  padding: 5px 12px;
   background: rgba(84,74,190,.6);
   font-weight: 600;
   font-size: 16px;
 }
 
+/* the projects side by side: the pictures take whatever height the words leave, so the box is always full */
 .sn {
+  grid-column: 1/-1;
   display: grid;
-  gap: 10px;
+  grid-template: minmax(56px,1fr) auto / repeat(3,minmax(0,1fr));
+  gap: 16px;
+}
+
+.sn.n2 {
+  grid-template-columns: repeat(2,minmax(0,1fr));
 }
 
 .sn button {
   display: grid;
-  grid-template-columns: 118px minmax(0,1fr);
-  gap: 14px;
-  align-items: center;
+  grid-row: span 2;
+  grid-template: subgrid / minmax(0,1fr);
+  gap: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -139,14 +240,23 @@
 .sn img {
   display: block;
   width: 100%;
-  aspect-ratio: 16/10;
+  height: 0;
+  min-height: 100%;
   object-fit: cover;
+  object-position: top;
   outline: 2px solid transparent;
   outline-offset: 2px;
   transition: outline-color .12s;
 }
 
+.sn button:hover img,
+.sn button:focus-visible img {
+  outline-color: var(--c);
+}
+
 .sn span {
+  display: block;
+  padding-top: 9px;
   font-size: 16px;
   line-height: 1.35;
   color: var(--soft);
@@ -158,11 +268,151 @@
   font-size: 18px;
 }
 
-.sn button:hover img,
-.sn button:focus-visible img {
-  outline-color: var(--c);
+.sn i {
+  display: block;
+  font-style: normal;
 }
 
+/* a single project: picture and words next to each other */
+.sn.n1 {
+  grid-template: minmax(56px,1fr) / minmax(0,1fr);
+}
+
+.sn.n1 button {
+  grid-row: auto;
+  grid-template: minmax(0,1fr) / minmax(0,1.1fr) minmax(0,1fr);
+  gap: 24px;
+}
+
+.sn.n1 span {
+  align-self: center;
+  padding: 0;
+}
+
+/* only in the open box: what was made, with which tools, and the way to the project */
+.sn em,
+.sn small,
+.sn u,
+.sp .al {
+  display: none;
+}
+
+.open .sn i {
+  display: none;
+}
+
+.open .sn em {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.42;
+  color: #E9E6FF;
+  animation: tell .4s .12s both;
+}
+
+.open .sn small {
+  display: block;
+  margin-top: 7px;
+  font-size: 15px;
+  color: var(--c);
+  animation: tell .4s .18s both;
+}
+
+.open .sn u {
+  display: inline-block;
+  margin-top: 9px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: underline 2px var(--c);
+  text-underline-offset: 5px;
+  animation: tell .4s .24s both;
+}
+
+.open .sp .al {
+  display: block;
+  grid-area: auto / 1 / auto / -1;
+  margin: 14px 0 0;
+  color: var(--soft);
+  animation: tell .4s .28s both;
+}
+
+.open .sn.n1 em {
+  font-size: clamp(16px,1.05vw,20px);
+}
+
+.open .sn.n1 b {
+  font-size: clamp(18px,1.4vw,26px);
+}
+
+@keyframes tell {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* while the script measures how tall the box is */
+.sizing #wp {
+  transition: none;
+}
+
+.sizing .sp {
+  height: auto;
+}
+
+.sizing .sn img {
+  height: var(--ih);
+  min-height: 0;
+}
+
+/* ---------- low windows ---------- */
+@media (min-width: 1241px) and (max-height: 740px) {
+  .tl span {
+    padding: 3px 10px;
+    font-size: 15px;
+  }
+
+  .open .sn:not(.n1) em {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .open .sn small,
+  .open .sn u {
+    margin-top: 5px;
+    font-size: 14px;
+  }
+
+  .open .sp .al {
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 1241px) and (max-height: 700px) {
+  #wb {
+    top: 80px;
+    bottom: 12px;
+  }
+
+  .sp {
+    padding: 10px 18px 14px;
+  }
+
+  .sp p {
+    margin-bottom: 8px;
+  }
+
+  .sn i {
+    font-size: 14px;
+  }
+
+  .sn b {
+    font-size: 16px;
+  }
+}
+
+/* ---------- narrow windows ---------- */
 @media (max-width: 1240px) {
   .wn {
     width: 180px;
@@ -179,8 +429,72 @@
     font-size: 17px;
     padding: 4px 10px;
   }
+
+  #wb {
+    left: calc(var(--left) + var(--tree) + 2vw);
+    right: 2vw;
+  }
+
+  #turn {
+    margin: 0 0 8px;
+  }
+
+  .sp {
+    grid-template: auto auto auto minmax(0,1fr) auto / minmax(0,1fr);
+    padding: 14px 16px 16px;
+  }
+
+  .sp p {
+    margin-bottom: 8px;
+  }
+
+  .tl {
+    grid-area: 3 / 1;
+    justify-content: flex-start;
+    gap: 6px;
+    max-width: none;
+    margin-bottom: 12px;
+  }
+
+  .tl span {
+    padding: 3px 9px;
+    font-size: 14px;
+  }
+
+  .sn {
+    gap: 10px;
+  }
+
+  .sn.n1 button {
+    gap: 12px;
+  }
+
+  .sn i {
+    display: none;
+  }
+
+  .sn b {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .open .sn em {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .open .sn small,
+  .open .sn u {
+    font-size: 14px;
+  }
+
+  .open .sp .al {
+    margin-top: 8px;
+    font-size: 15px;
+  }
 }
 
+/* ---------- phones: no ring, the box is swiped, and open it covers the tree ---------- */
 @media (max-width: 820px) {
   #yg {
     top: 66px;
@@ -196,10 +510,6 @@
     padding-top: 54px;
   }
 
-  .wn small {
-    display: none;
-  }
-
   .wn b {
     white-space: normal;
     font-size: 14px;
@@ -207,20 +517,41 @@
   }
 
   #wb {
+    display: block;
     left: 16px;
     right: 16px;
-    width: auto;
     top: auto;
     bottom: 10px;
-    transform: none;
+    pointer-events: auto;
   }
 
-  #wb h2 {
+  #wb h2,
+  #ring {
     display: none;
   }
 
+  #turn {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    margin: 0 0 8px;
+  }
+
+  #wp {
+    display: block;
+    overflow: visible;
+  }
+
+  #wp,
+  .sp,
+  .sp * {
+    touch-action: pan-y;
+  }
+
   .sp {
-    padding: 14px 16px 16px;
+    display: block;
+    height: auto;
+    overflow: visible;
   }
 
   .sp h3 {
@@ -232,45 +563,110 @@
     font-size: 16px;
   }
 
-  .tl {
-    margin-bottom: 12px;
-    gap: 6px;
-  }
-
   .tl span {
     padding: 4px 10px;
     font-size: 15px;
   }
 
-  .sn {
+  .sn,
+  .sn.n1,
+  .sn.n2 {
+    grid-template: none / minmax(0,1fr);
     gap: 7px;
   }
 
-  .sn button {
-    grid-template-columns: 72px minmax(0,1fr);
+  .sn button,
+  .sn.n1 button {
+    grid-row: auto;
+    grid-template: none / 72px minmax(0,1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .sn img {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16/10;
+    object-position: center;
+  }
+
+  .sn span {
+    padding: 0;
+    font-size: 14px;
+  }
+
+  .sn i {
+    display: inline;
   }
 
   .sn b {
     font-size: 16px;
+    line-height: inherit;
   }
 
-  .sn span {
-    font-size: 14px;
+  #wb.open {
+    top: 76px;
+  }
+
+  .open #turn {
+    top: 0;
+    bottom: auto;
+  }
+
+  .open #wp {
+    position: absolute;
+    inset: 52px 0 0;
+  }
+
+  .open .sp {
+    height: 100%;
+    overflow-y: auto;
+    background: #221B74;
+  }
+
+  .open .sn {
+    gap: 18px !important;
+  }
+
+  .open .sn button {
+    grid-template-columns: 104px minmax(0,1fr) !important;
+    align-items: start !important;
+  }
+
+  .open .sn span {
+    font-size: 15px;
+  }
+
+  .open .sn b {
+    margin: 0 !important;
+    font-size: 17px !important;
+  }
+
+  .open .sn i {
+    display: none;
+  }
+
+  .open .sn em,
+  .open .sn.n1 em {
+    font-size: 16px;
+    line-height: 1.42;
+  }
+
+  .open .sn small {
+    font-size: 15px;
+  }
+
+  .open .sn u {
+    font-size: inherit;
+  }
+
+  .open .sp .al {
+    margin-top: 14px;
+    font-size: 16px;
   }
 }
 
-/* On a low window the tree is smaller, and moves right so the words under Web are not cut off. */
-@media (min-width: 1241px) {
-  #yg {
-    left: max(1vw, calc(135px - 15.32vh));
-  }
-}
-
-.sn em {
-  font-style: normal;
-}
-
-/* Phones with a low window: the work goes side by side, so the panel leaves the tree and the shiba free. */
+/* Phones with a low window: closed, the work goes side by side, so the box leaves the tree and the shiba free. */
 @media (max-width: 820px) and (max-height: 720px) {
   .sp p {
     font-size: 15px;
@@ -281,21 +677,31 @@
     font-size: 14px;
   }
 
-  .sn {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  #wb:not(.open) .sn {
+    grid-template-columns: repeat(3,minmax(0,1fr));
     align-items: start;
   }
 
-  .sn button {
+  #wb:not(.open) .sn button {
     display: block;
   }
 
-  .sn b {
+  #wb:not(.open) .sn b {
     margin-top: 4px;
     font-size: 14px;
   }
 
-  .sn em {
+  #wb:not(.open) .sn i {
+    display: none;
+  }
+
+  #wb:not(.open) #turn {
+    right: auto;
+    left: 0;
+  }
+
+  #wb:not(.open) #pv,
+  #wb:not(.open) #nv {
     display: none;
   }
 }

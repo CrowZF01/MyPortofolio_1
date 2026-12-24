@@ -6,12 +6,14 @@
 //   npm run compare                    the menu only
 //   npm run compare -- hero 0 0.2 1    a section, at these points of its own scroll
 //   npm run compare -- page=finlix 0 1   the page of one project
+// CLICK='#more,#nv' clicks these first, and SIZE=1366x641 looks at one other window size.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const SITE = process.env.SITE ?? 'http://localhost:5173/';
 const MOCKUP = process.env.MOCKUP ?? 'http://localhost:5174/';
-const SIZES = [[1440, 810], [1000, 760], [390, 844]];
+const SIZES = process.env.SIZE ? [process.env.SIZE.split('x').map(Number)] : [[1440, 810], [1000, 760], [390, 844]];
+const CLICKS = process.env.CLICK?.split(',') ?? [];
 const OUT = new URL('./output/', import.meta.url);
 const [section, ...points] = process.argv.slice(2);
 const detail = section?.startsWith('page=') ? section.slice(5) : null;
@@ -92,6 +94,7 @@ for (const [width, height] of SIZES) {
           scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * at, behavior: 'instant' });
         }, [section, Number(point)]);
         await page.evaluate(() => window.__run(500));
+        for (const button of CLICKS) await page.evaluate((b) => document.querySelector(b).click(), button);
         await page.waitForTimeout(700); // pictures that are only fetched once they are needed
         await page.evaluate(() => window.__run(2000));
         // The progress line in the menu depends on how long the whole page is, so it is left out.

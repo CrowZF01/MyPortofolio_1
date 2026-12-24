@@ -1,3 +1,4 @@
+import { cloudShapes } from '../../engine/clouds';
 import { coldGlow, warmGlow } from '../../engine/images';
 import { clamp, still } from '../../engine/maths';
 import { type EndingView, inEveryMood, share } from './view';
@@ -16,54 +17,13 @@ const SUNS = [
   { mood: 2, x: 0.1, y: 0.34, size: 0.24, colour: '#FFE0A8' },
 ];
 
-/** One cloud, built from soft balls. The same `seed` always gives the same cloud. */
-function cloud(light: string, shade: string, seed: number) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 420;
-  canvas.height = 200;
-  const c = canvas.getContext('2d')!;
-  let s = seed;
-  const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 26; i++) {
-    const across = random();
-    const bulge = Math.sin(Math.PI * across);
-    const x = 60 + across * 300;
-    const r = 26 + 44 * bulge * (0.6 + random() * 0.6);
-    const y = 150 - random() * 70 * bulge - r * 0.25;
-    const fill = c.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r);
-    fill.addColorStop(0, light);
-    fill.addColorStop(0.6, light);
-    fill.addColorStop(1, `${light}00`);
-    c.fillStyle = fill;
-    c.beginPath();
-    c.arc(x, y, r, 0, 7);
-    c.fill();
-  }
-  c.globalCompositeOperation = 'source-atop';
-  const under = c.createLinearGradient(0, 40, 0, 180);
-  under.addColorStop(0, `${shade}00`);
-  under.addColorStop(1, shade);
-  c.fillStyle = under;
-  c.fillRect(0, 0, 420, 200);
-  // Top and underside melt away, so no cloud ends in a straight line.
-  c.globalCompositeOperation = 'destination-in';
-  for (const [solid, clear] of [[130, 196], [46, 0]]) {
-    const fade = c.createLinearGradient(0, solid, 0, clear);
-    fade.addColorStop(0, '#000');
-    fade.addColorStop(1, '#0000');
-    c.fillStyle = fade;
-    c.fillRect(0, 0, 420, 200);
-  }
-  return canvas;
-}
-
 let shapes: HTMLCanvasElement[][] | undefined;
-const cloudShapes = () =>
+const cloudsPerMood = () =>
   (shapes ??= [
     ['#6A60C8', '#2A2474'],
     ['#FFFFFF', '#B9C6FF'],
     ['#FFD9C2', '#C968B4'],
-  ].map(([light, shade]) => [5, 77, 913].map((seed) => cloud(light, shade, seed))));
+  ].map(([light, shade]) => cloudShapes(light, shade)));
 
 const clouds = Array.from({ length: 8 }, (_, i) => ({
   x: Math.random(),
@@ -103,7 +63,7 @@ export function drawOutside(v: EndingView, tree: HTMLCanvasElement[] | null) {
     const w = r * cloud.size * 1.25;
     const cx = x - r * 1.9 + cloud.x * r * 3.8 - w / 2 + tx * cloud.size;
     const cy = y - r * 0.75 + cloud.y * r * 1.45 + ty * cloud.size;
-    inEveryMood(c, (mood) => c.drawImage(cloudShapes()[mood][cloud.shape], cx, cy, w, w * 0.476));
+    inEveryMood(c, (mood) => c.drawImage(cloudsPerMood()[mood][cloud.shape], cx, cy, w, w * 0.476));
   }
   if (tree) {
     const w = r * 1.02;

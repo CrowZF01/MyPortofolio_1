@@ -1,12 +1,14 @@
 import { coldGlow } from './images';
 import { clamp, still } from './maths';
 import { pointer } from './pointer';
-import { front as c, small } from './view';
+import { front as c, small, view } from './view';
 
 const TAIL = 26;
 
 /** A butterfly of light that flies after the pointer and leaves a ribbon behind. */
 export const butterfly = { x: pointer.x, y: pointer.y };
+/** A few words beside the butterfly about what is under the pointer. Cleared on every frame. */
+export const hint = { text: '' };
 const speed = { x: 0, y: 0 };
 const tail: { x: number; y: number }[] = [];
 
@@ -64,4 +66,21 @@ export function drawButterfly(time: number) {
   c.ellipse(0, 1.5, 2.2, 6, 0, 0, 6.3);
   c.fill();
   c.restore();
+  if (hint.text) drawHint();
+}
+
+function drawHint() {
+  c.font = '700 16px "Albert Sans", system-ui, sans-serif';
+  const w = c.measureText(hint.text).width + 28;
+  const x = Math.min(butterfly.x + 18, view.w - w - 8);
+  const y = butterfly.y + 8;
+  c.fillStyle = '#F1F0FF';
+  c.beginPath();
+  c.moveTo(x + 8, y);
+  c.lineTo(x + w, y);
+  c.lineTo(x + w - 8, y + 34);
+  c.lineTo(x, y + 34);
+  c.fill();
+  c.fillStyle = '#130E40';
+  c.fillText(hint.text, x + 14, y + 23);
 }

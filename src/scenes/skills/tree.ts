@@ -36,7 +36,7 @@ export const switched = (i: number) => {
 };
 
 /** Where the picture of the tree is inside its part of the page, and its size. */
-function box() {
+export function treeBox() {
   const size = tree.offsetWidth;
   const { offsetLeft: x, offsetTop: y } = tree;
   return small() ? { x: x - size / 2, y, size } : { x, y: y - size / 2, size };
@@ -44,13 +44,13 @@ function box() {
 
 /** The shiba stands on the rock beside the trunk. `top` is where this part of the page is in the window. */
 export function treeSpot(top: number): Spot {
-  const b = box();
+  const b = treeBox();
   return { x: b.x + b.size * 0.64, y: top + b.y + b.size * 0.779, size: Math.max(38, b.size * 0.078) };
 }
 
 /** `lit` are the numbers of the lit branches. The last one is described beside the tree, so it stands out. */
 export function drawTree(dt: number, time: number, lit: number[]) {
-  const { size } = box();
+  const { size } = treeBox();
   const density = Math.min(view.density, 1.5);
   const pixels = Math.round(size * density);
   if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
@@ -66,7 +66,7 @@ export function drawTree(dt: number, time: number, lit: number[]) {
     b.light = towards(b.light, on ? 1 : 0, on ? 6.5 : 5);
     b.glow = towards(b.glow, on ? (i === main ? 1 : 0.85) : 0.2, 6);
     b.grown = towards(b.grown, on ? (i === main ? 1 : 0.6) : 0, 6);
-    if (b.light > 0.02) drawLight(b, on, time, size, density);
+    if (b.light > 0.02) drawLight(b, on, time, size);
     drawWorld(b, i, time, size);
   });
 }
@@ -81,14 +81,12 @@ function along({ line }: Branch, v: number, size: number): Point {
   return [mix(line[i][0], line[i + 1][0], f) * size, mix(line[i][1], line[i + 1][1], f) * size];
 }
 
-function drawLight(b: Branch, on: boolean, time: number, size: number, density: number) {
+function drawLight(b: Branch, on: boolean, time: number, size: number) {
   const point = (v: number) => along(b, START + v * (1 - START), size);
   c.save();
   c.globalCompositeOperation = 'lighter';
-  c.shadowColor = b.colour;
-  c.shadowBlur = 18 * density;
   c.strokeStyle = b.colour;
-  for (const [width, opacity] of [[size * 0.01, 0.35], [size * 0.0035, 0.95]]) {
+  for (const [width, opacity] of [[size * 0.034, 0.1], [size * 0.02, 0.16], [size * 0.01, 0.35], [size * 0.0035, 0.95]]) {
     c.globalAlpha = opacity * b.glow;
     c.lineWidth = width;
     c.beginPath();

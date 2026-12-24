@@ -11,7 +11,7 @@ import './styles/album.css';
 import './styles/ending.css';
 import './links';
 import { drawFerns } from './engine/air';
-import { drawButterfly } from './engine/butterfly';
+import { drawButterfly, hint } from './engine/butterfly';
 import { cutAir, drawDust, drawHits } from './engine/effects';
 import { still } from './engine/maths';
 import { updatePointer } from './engine/pointer';
@@ -36,8 +36,16 @@ import {
   projectsSpot,
   updateProjects,
 } from './scenes/projects/projects';
-import { drawJellyfish, drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba } from './scenes/road';
-import { inSkills, skillsArrived, skillsSpot, skillsWantShiba, updateSkills } from './scenes/skills/skills';
+import { drawJellyfish, drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba, skillsLeft } from './scenes/road';
+import { boxCovers } from './scenes/skills/box';
+import {
+  drawSkillsWorld,
+  inSkills,
+  skillsArrived,
+  skillsSpot,
+  skillsWantShiba,
+  updateSkills,
+} from './scenes/skills/skills';
 import { drawTeleport, teleportFollows, teleporting } from './scenes/teleport';
 import { fetchTheRest } from './shiba/sheets';
 import { attackOnClick, drawShiba, shibaPose } from './shiba/shiba';
@@ -72,6 +80,7 @@ function frame(now: number) {
   pace(now - last);
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
+  hint.text = '';
   const time = still ? 0 : now;
   updateScroll(dt);
   updatePointer(dt);
@@ -88,7 +97,7 @@ function drawPage(dt: number, time: number) {
   updateOpening(dt, time);
   enter(placeNow());
   updateProjects(dt, place === 'hero' ? openingProgress() : undefined);
-  updateSkills(dt, time);
+  updateSkills(dt, time, place === 'room');
 
   world.setTransform(view.worldDensity, 0, 0, view.worldDensity, 0, 0);
   world.clearRect(0, 0, view.w, view.h);
@@ -96,6 +105,7 @@ function drawPage(dt: number, time: number) {
   if (place === 'hero') drawOpeningWorld();
   drawHall(time, hallRise(), hallCamera(), hallVeil(), 1 - skillsArrived());
   drawProjects(time, 1 - skillsArrived());
+  drawSkillsWorld(dt, time, skillsLeft());
   const water = roadArrived() * (1 - albumArrived());
   drawRoadWorld(water);
   drawAlbumWorld(time, albumArrived() * (1 - endingArrived()));
@@ -139,8 +149,8 @@ function drawPageStage(dt: number, time: number) {
     if (headingTo() === 0 && !leaping()) pose = atWork(dt, before);
     else leaveWork(before);
   }
-  // In front of the page, except in the opening and on the road, where the words matter more.
-  stageCanvas.style.zIndex = headingTo() === ROAD && !leaping() ? '' : '5';
+  // In front of the page, except in the opening, on the road and behind an open box, where the words matter more.
+  stageCanvas.style.zIndex = (headingTo() === ROAD && !leaping()) || boxCovers() ? '' : '5';
   const ferns = place === 'arm' ? fernsLeft() : 0;
   drawFerns(time, 'tall', ferns);
   drawDust(dt);

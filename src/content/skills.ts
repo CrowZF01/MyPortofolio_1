@@ -1,11 +1,22 @@
+interface Proof {
+  /** The id of a project in projects.ts, and in a few words why it belongs here. */
+  project: string;
+  text: string;
+  /** For the open box: what was made, seen from this skill, and with which tools. */
+  made: string;
+  tools: string;
+}
+
 export interface Skill {
   name: string;
   line: string;
   tools: string[];
-  /** Work that shows it: the id of a project in projects.ts, and why it belongs here. */
-  proof: { project: string; text: string }[];
-  /** Its world on the tree: a picture wd-<world>.webp in public/img, and its colour. */
-  world: string;
+  /** Work that shows it. */
+  proof: Proof[];
+  /** What else belongs here but has no page of its own. */
+  also?: string;
+  /** Its world on the tree and its isle: pictures wd-<world>.webp and x-i-<world>.webp in public/img, and its colour. */
+  world: 'web' | 'data' | 'mobile' | 'back' | 'ui';
   colour: string;
 }
 
@@ -16,10 +27,26 @@ export const SKILLS: Skill[] = [
     line: 'Sites and web apps that people actually use.',
     tools: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'PHP'],
     proof: [
-      { project: 'acrolia', text: 'Live for a real client' },
-      { project: 'imar', text: 'Live, with a chat assistant' },
-      { project: 'vlr-agent', text: 'Next.js site, live' },
+      {
+        project: 'acrolia',
+        text: 'Live for a real client',
+        made: 'Designed, built and launched by me. Guests see every room, then WhatsApp opens with the first message already written.',
+        tools: 'HTML, CSS, JavaScript',
+      },
+      {
+        project: 'imar',
+        text: 'Live, with a chat assistant',
+        made: 'Services, prices and reviews on one site, with a chat that hands bookings to WhatsApp.',
+        tools: 'JavaScript',
+      },
+      {
+        project: 'vlr-agent',
+        text: 'Next.js site, live',
+        made: 'The site around the model: pick a map, and the agents to take next appear.',
+        tools: 'Next.js',
+      },
     ],
+    also: 'Also a crowdfunding site, built in a team.',
     world: 'web',
     colour: '#8FE4FF',
   },
@@ -28,10 +55,26 @@ export const SKILLS: Skill[] = [
     line: 'Models tested on data they have not seen.',
     tools: ['Python', 'scikit-learn', 'RAG', 'Gemini'],
     proof: [
-      { project: 'vlr-agent', text: 'Top three is right 91.1% of the time' },
-      { project: 'aitrad', text: 'Ten stocks, 2018 to 2026' },
-      { project: 'imar', text: 'Assistant that knows the price list' },
+      {
+        project: 'vlr-agent',
+        text: 'Top three is right 91.1% of the time',
+        made: 'Recent matches count for more, and every test uses a tournament the model has never seen.',
+        tools: 'Python, scikit-learn',
+      },
+      {
+        project: 'aitrad',
+        text: 'Ten stocks, 2018 to 2026',
+        made: 'Trained again and tested on every half-year window, with the losses shown next to the wins.',
+        tools: 'Python, scikit-learn, vectorbt',
+      },
+      {
+        project: 'imar',
+        text: 'Assistant that knows the price list',
+        made: "It answers only from the salon's own services, prices and FAQs, so it never invents a price.",
+        tools: 'GPT-4o mini',
+      },
     ],
+    also: 'Also a café chatbot, built in a team.',
     world: 'data',
     colour: '#FF9FC4',
   },
@@ -39,7 +82,14 @@ export const SKILLS: Skill[] = [
     name: 'Mobile and desktop',
     line: 'Apps that work on your own device.',
     tools: ['Flutter', 'Dart', 'Java', 'JavaFX'],
-    proof: [{ project: 'finlix', text: 'On Android and web, version 1.2' }],
+    proof: [
+      {
+        project: 'finlix',
+        text: 'On Android and web, version 1.2',
+        made: 'One number up front: what is safe to spend today. It is the budget left, minus coming bills, split over the days that remain. Your data stays on your device, in English or Indonesian.',
+        tools: 'Flutter, Dart',
+      },
+    ],
     world: 'mobile',
     colour: '#B8A2FF',
   },
@@ -48,8 +98,18 @@ export const SKILLS: Skill[] = [
     line: 'Databases, APIs and getting it online.',
     tools: ['Supabase', 'MySQL', 'FastAPI', 'Docker'],
     proof: [
-      { project: 'imar', text: 'Supabase and GPT-4o mini' },
-      { project: 'acrolia', text: 'Supabase' },
+      {
+        project: 'imar',
+        text: 'Supabase and GPT-4o mini',
+        made: 'The database of services, prices and FAQs that the site shows and the assistant reads.',
+        tools: 'Supabase',
+      },
+      {
+        project: 'acrolia',
+        text: 'Supabase',
+        made: "The database behind the homestay's site, online and used by a real client.",
+        tools: 'Supabase',
+      },
     ],
     world: 'back',
     colour: '#8FF0D4',
@@ -59,10 +119,26 @@ export const SKILLS: Skill[] = [
     line: 'Layouts, flows and the small details.',
     tools: ['Web', 'Mobile'],
     proof: [
-      { project: 'finlix', text: 'A mood you can see, drawn in code' },
-      { project: 'vlr-agent', text: 'A draft board for five agents' },
-      { project: 'acrolia', text: 'Leads guests straight to WhatsApp' },
+      {
+        project: 'finlix',
+        text: 'A mood you can see, drawn in code',
+        made: 'A shiba drawn in code. Its mood follows how your month is going.',
+        tools: 'Flutter',
+      },
+      {
+        project: 'vlr-agent',
+        text: 'A draft board for five agents',
+        made: 'A map, five agents, and one clear answer on one board.',
+        tools: 'Next.js',
+      },
+      {
+        project: 'acrolia',
+        text: 'Leads guests straight to WhatsApp',
+        made: 'One house, three bedrooms: every room comes before the button to WhatsApp.',
+        tools: 'HTML, CSS',
+      },
     ],
+    also: 'Also the UI for Nutrify, built in a team.',
     world: 'ui',
     colour: '#FFB98F',
   },
