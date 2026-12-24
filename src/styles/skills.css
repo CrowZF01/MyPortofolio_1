@@ -31,7 +31,7 @@
   transform: translateY(-50%);
 }
 
-#yg>img,
+#yg img,
 #tc {
   position: absolute;
   inset: 0;

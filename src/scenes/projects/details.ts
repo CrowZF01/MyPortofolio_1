@@ -1,4 +1,5 @@
 import { PROJECTS } from '../../content/projects';
+import { address } from '../../engine/address';
 import { goTo } from '../../engine/scroll';
 import { placeOf } from './projects';
 
@@ -11,7 +12,6 @@ const nav = document.querySelector<HTMLElement>('.nav')!;
 const main = document.querySelector('main')!;
 const footer = document.querySelector('footer')!;
 const title = document.title;
-const picture = (name: string) => `${import.meta.env.BASE_URL}img/${name}.webp`;
 
 export const detailsOpen = () => !panel.hidden;
 
@@ -26,7 +26,7 @@ function open(i: number) {
   ];
   panel.innerHTML = `
     <a class="btn back" href="#arm-${i + 1}">Back to projects</a>
-    <div class="top gut" style="background-image:url(${picture(p.backdrop ?? p.cover)})">
+    <div class="top gut" style="background-image:url(${address(p.backdrop ?? p.cover)})">
       <div>
         <h2 tabindex="-1">${p.name}</h2>
         <p>${p.line}</p>
@@ -36,7 +36,8 @@ function open(i: number) {
     <div class="gut">
       <div class="big"><b>${p.result}</b><span>${p.resultText}</span></div>
       <div class="fx4">${facts.map(([name, text]) => `<div><h3>${name}</h3><p>${text}</p></div>`).join('')}</div>
-      <div class="gal">${p.gallery.map((g) => `<img src="${picture(g)}" alt="${p.name}" />`).join('')}</div>
+      <div class="gal">${p.gallery.map((g) => `<img src="${address(g)}" alt="${p.name}" />`).join('')}</div>
+      ${p.note ? `<small class="note">${p.note}</small>` : ''}
       <div class="nxt">
         <a class="btn" href="#arm-${i + 1}">Back to projects</a>
         <a class="btn p" href="#${next.id}">Next: ${next.name}</a>

@@ -1,4 +1,5 @@
 import { ROAD, type Step } from '../../content/road';
+import { address } from '../../engine/address';
 import { smooth } from '../../engine/maths';
 import { topOf, track } from '../../engine/scroll';
 import type { Thing } from '../../engine/things';
@@ -13,7 +14,7 @@ import { walkOn } from './way';
 const section = document.querySelector<HTMLElement>('#road')!;
 track(section);
 
-const picture = (name: Thing) => `${import.meta.env.BASE_URL}img/x-${name}.webp`;
+const picture = (name: Thing) => address(`x-${name}`);
 const isWeapon = (name: Thing) => name.startsWith('w-');
 
 const step = ({ when, title, text, beside }: Step, i: number) => `

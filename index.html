@@ -9,6 +9,12 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon-phone.png" />
 
+    <!-- The first two pictures anyone sees, asked for before the script has arrived. -->
+    <link rel="preload" as="image" type="image/avif" media="(max-width: 820px)" href="/img/s/c-9.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 820.02px)" href="/img/l/c-9.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(max-width: 820px)" href="/img/s/a-idle.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 820.02px)" href="/img/l/a-idle.avif" />
+
     <!-- What WhatsApp, LinkedIn and others show with a link to this page. SITE is filled in by vite.config.ts. -->
     <link rel="canonical" href="SITE/" />
     <meta property="og:type" content="website" />
@@ -73,7 +79,11 @@
       <section id="room" aria-label="Skills">
         <div class="stage">
           <div id="yg">
-            <img src="/img/stree.webp" alt="A great glowing world tree with five small worlds on its branches" loading="lazy" />
+            <picture>
+              <source type="image/avif" media="(max-width: 820px)" srcset="/img/s/stree.avif" />
+              <source type="image/avif" srcset="/img/l/stree.avif" />
+              <img src="/img/stree.webp" alt="A great glowing world tree with five small worlds on its branches" loading="lazy" />
+            </picture>
             <canvas id="tc" aria-hidden="true"></canvas>
             <div id="wl"></div>
           </div>
@@ -150,7 +160,6 @@
           <ul id="elsewhere"></ul>
         </div>
       </div>
-      <small class="rt">VLR Agent isn't endorsed by Riot Games.</small>
     </footer>
     <dialog id="big" aria-label="Photo">
       <div id="bigc"></div>

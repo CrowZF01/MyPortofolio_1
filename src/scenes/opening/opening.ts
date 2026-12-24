@@ -75,6 +75,9 @@ export function updateOpening(dt: number, time: number) {
 
 export const openingSky = (): [Sky, number][] => [['projects', smooth(0.8, 0.98, p)]];
 
+/** Nothing but the cave can be seen: the page in the book is still whole. */
+export const onlyCave = () => !!cave && p < 0.02 && tear < 0.05 && shake <= 0;
+
 /** How far this part has been scrolled, 0 to 1. */
 export const openingProgress = () => p;
 

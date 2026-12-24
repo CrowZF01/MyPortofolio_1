@@ -20,6 +20,8 @@ export interface Project {
   builtWith: string;
   /** The first link is the main one. Left empty when there is nothing to open yet. */
   links: { text: string; url: string }[];
+  /** Small print, for example about someone else's trademark. */
+  note?: string;
 }
 
 const repo = (name: string) => `https://github.com/CrowZF01/${name}`;
@@ -44,6 +46,7 @@ export const PROJECTS: Project[] = [
       { text: 'Open VLR Agent', url: 'https://vlr-agent.vercel.app' },
       { text: 'Read the code', url: repo('ValorantAgent_Recomender') },
     ],
+    note: "VLR Agent isn't endorsed by Riot Games.",
   },
   {
     id: 'finlix',

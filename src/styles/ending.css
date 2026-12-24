@@ -159,16 +159,6 @@ footer {
   background: var(--ember);
 }
 
-.rt {
-  position: absolute;
-  z-index: 3;
-  right: max(4vw, 20px);
-  bottom: 22px;
-  font-size: 14px;
-  color: #E2E0FF;
-  background: rgba(34, 27, 116, .8);
-  padding: 6px 12px;
-}
 
 @media (max-width: 820px) {
   footer {
@@ -204,14 +194,6 @@ footer {
 
   #say::after {
     left: 78%;
-  }
-
-  .rt {
-    right: auto;
-    left: 20px;
-    bottom: auto;
-    top: 600px;
-    font-size: 13px;
   }
 
   #fire span {

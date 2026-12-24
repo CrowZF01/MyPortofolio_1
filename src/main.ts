@@ -22,6 +22,7 @@ import { camperInWindow, drawEnding, endingArrived, endingReady, inEnding } from
 import {
   drawOpeningStage,
   drawOpeningWorld,
+  onlyCave,
   openingProgress,
   openingSky,
   touchDown,
@@ -34,6 +35,7 @@ import {
   drawProjects,
   drawReturning,
   leaveWork,
+  onlyRoom,
   pastOpening,
   projectsSpot,
   quitWork,
@@ -115,13 +117,17 @@ function drawPage(dt: number, time: number) {
   drawRoadWorld(water);
   drawAlbumWorld(time, albumArrived() * (1 - endingArrived()));
 
-  drawSky(dt, [
-    ...openingSky(),
-    ['skills', skillsArrived()],
-    ['road', roadArrived()],
-    ['album', albumArrived()],
-    ['ending', endingArrived()],
-  ]);
+  drawSky(
+    dt,
+    [
+      ...openingSky(),
+      ['skills', skillsArrived()],
+      ['road', roadArrived()],
+      ['album', albumArrived()],
+      ['ending', endingArrived()],
+    ],
+    place === 'hero' ? onlyCave() : place === 'arm' && onlyRoom(),
+  );
 
   drawJellyfish(dt, water);
 
@@ -188,4 +194,6 @@ setTimeout(startTitle, 2500);
 route();
 requestAnimationFrame(frame);
 // Everything the opening does not need can wait until it is on screen.
-addEventListener('load', () => setTimeout(fetchTheRest, 300));
+const soon = () => setTimeout(fetchTheRest, 300);
+if (document.readyState === 'complete') soon();
+else addEventListener('load', soon);

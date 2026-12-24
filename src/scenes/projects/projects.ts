@@ -1,9 +1,10 @@
 import { PROJECTS } from '../../content/projects';
+import { address } from '../../engine/address';
 import { addSparks } from '../../engine/effects';
 import { clamp, ease, mix, smooth, still } from '../../engine/maths';
 import { bottomOf, topOf } from '../../engine/scroll';
 import { small, view } from '../../engine/view';
-import { arm } from '../../shiba/sheets';
+import { arm, armFully, disarm } from '../../shiba/sheets';
 import type { Pose, Spot } from '../../shiba/shiba';
 import { streak, WEAPONS } from '../../shiba/weapons';
 import { drawHall, floor, hallSpot, LANDED, roomBelow } from '../hall';
@@ -17,14 +18,13 @@ const rack = section.querySelector<HTMLElement>('#rack')!;
 const tabs = section.querySelector<HTMLElement>('#tabs')!;
 const COUNT = PROJECTS.length;
 
-const picture = (name: string) => `${import.meta.env.BASE_URL}img/${name}.webp`;
 const colour = (i: number) => WEAPONS[PROJECTS[i].weapon].colour;
 
 strip.innerHTML = PROJECTS.map(
   (p, i) => `
   <article class="pj" style="--c:${colour(i)}">
     <button type="button" class="sh" data-project="${i}" aria-label="Open details of ${p.name}">
-      <img src="${picture(p.cover)}" alt="${p.name}" width="1520" height="950" fetchpriority="low" />
+      <img src="${address(p.cover)}" alt="${p.name}" width="1520" height="950" loading="lazy" />
     </button>
     <div class="tx">
       <h3>${p.name}</h3>
@@ -34,6 +34,7 @@ strip.innerHTML = PROJECTS.map(
         <button type="button" class="btn p" data-project="${i}">See details</button>
         ${p.links[0] ? `<a class="btn" href="${p.links[0].url}">${p.links[0].text}</a>` : ''}
       </div>
+      ${p.note ? `<small class="note">${p.note}</small>` : ''}
     </div>
   </article>`,
 ).join('');
@@ -118,6 +119,8 @@ function layOut() {
 
 /** How far the hall has moved sideways. It follows him a little, and slowly. */
 let camera = 120;
+/** Seconds that the wanted project has been on show. */
+let looking = 0;
 let named = -1;
 
 /** `opening` is how far the opening has been scrolled while it is on screen, and undefined after it. */
@@ -137,11 +140,15 @@ export function updateProjects(dt: number, opening?: number) {
   // The names come when the room is almost in place, because the page and the picture do not move up at quite the same moment.
   const names = smooth(0.3, 0.05, roomBelow());
   if (names !== named) rack.style.opacity = tabs.style.opacity = String((named = names));
-  // The weapon that is wanted, and its neighbours, a while before they are needed.
-  if (top < view.h * 3 && bottomOf(section) > 0)
-    PROJECTS.forEach((p, i) => {
-      if (Math.abs(i - wanted) < 2) arm(p.weapon);
-    });
+  // The weapon that is wanted and the next one, a while before they are needed. Those further away are let go again.
+  looking = shown === wanted ? looking + dt : 0;
+  if (isBusy()) return;
+  const here = top < view.h * 3 && bottomOf(section) > -view.h;
+  PROJECTS.forEach(({ weapon }, i) => {
+    if (here && (i === wanted || i === wanted + 1)) arm(weapon);
+    else if ((!here || Math.abs(i - wanted) > 1) && !isAway(i)) disarm(weapon);
+  });
+  if (here && looking > 3) armFully(PROJECTS[wanted].weapon);
 }
 
 /** `opacity` lets it melt into the next place. */
@@ -151,6 +158,9 @@ export function drawProjects(time: number, opacity: number) {
     drawWorkshop(c, time, { opacity: alpha, shift: pushed(), wanted, pointed, away: isAway, busy: isBusy() }),
   );
 }
+
+/** The room fills the whole window. */
+export const onlyRoom = () => roomBelow() <= 0 && bottomOf(section) > view.h;
 
 /** The weapon on its way back to the wall. */
 export const drawReturning = (dt: number) => drawFlying(dt, shift());

@@ -1,5 +1,6 @@
 import { PROJECTS } from '../../content/projects';
 import { type Skill, SKILLS } from '../../content/skills';
+import { address } from '../../engine/address';
 import { clamp } from '../../engine/maths';
 import { onResize, small, view } from '../../engine/view';
 
@@ -9,14 +10,13 @@ const ring = side.querySelector<HTMLElement>('#ring')!;
 const box = side.querySelector<HTMLElement>('#wp')!;
 const more = side.querySelector<HTMLElement>('#more')!;
 
-const picture = (name: string) => `${import.meta.env.BASE_URL}img/${name}.webp`;
 
 const work = ({ project, text, made, tools }: Skill['proof'][number]) => {
   const i = PROJECTS.findIndex((p) => p.id === project);
   const { name, cover } = PROJECTS[i];
   return `
     <button type="button" data-project="${i}">
-      <img src="${picture(cover)}" alt="" />
+      <img src="${address(cover)}" alt="" loading="lazy" />
       <span><b>${name}</b><i>${text}</i><em>${made}</em><small>${tools}</small><u>See details</u></span>
     </button>`;
 };

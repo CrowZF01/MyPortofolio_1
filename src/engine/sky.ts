@@ -129,14 +129,17 @@ let due = false;
 const now = SKIES.opening.slice();
 let time = 0;
 
-/** Paints the sky, moving from the opening's colours to each given sky by its weight (0 to 1). */
-export function drawSky(dt: number, towards: [Sky, number][]) {
+/**
+ * Paints the sky, moving from the opening's colours to each given sky by its weight (0 to 1).
+ * `hidden` says that something covers all of it. Then only its colours move on.
+ */
+export function drawSky(dt: number, towards: [Sky, number][], hidden: boolean) {
   due = !due;
-  if (due) paintSky(dt * 2, towards);
-  else if (Math.abs(scroll.speed) > 12) paintSky(0, towards);
+  if (due) paintSky(dt * 2, towards, hidden);
+  else if (!hidden && Math.abs(scroll.speed) > 12) paintSky(0, towards, false);
 }
 
-function paintSky(dt: number, towards: [Sky, number][]) {
+function paintSky(dt: number, towards: [Sky, number][], hidden: boolean) {
   const target = SKIES.opening.slice();
   for (const [name, weight] of towards)
     if (weight > 0) target.forEach((v, i) => (target[i] = mix(v, SKIES[name][i], weight)));
@@ -150,6 +153,7 @@ function paintSky(dt: number, towards: [Sky, number][]) {
     return;
   }
   if (!still) time += dt;
+  if (hidden) return;
   gl.uniform2f(at.size, skyCanvas.width, skyCanvas.height);
   gl.uniform2f(at.mouse, butterfly.x / view.w, 1 - butterfly.y / view.h);
   gl.uniform1f(at.time, time);

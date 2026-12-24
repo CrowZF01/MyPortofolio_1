@@ -1,13 +1,18 @@
+import { address, plainAddress } from './address';
 import { view, world } from './view';
 
 const loaded = new Map<string, HTMLImageElement>();
 
-/** Fetches public/img/<name>.webp. The same picture is only ever fetched once. */
+/** Fetches a picture out of public/img. The same one is only ever fetched once. */
 export const load = (name: string) => {
   const known = loaded.get(name);
   if (known) return known;
   const image = new Image();
-  image.src = `${import.meta.env.BASE_URL}img/${name}.webp`;
+  image.src = address(name);
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = plainAddress(name);
+  };
   image.decode().catch(() => {});
   loaded.set(name, image);
   return image;

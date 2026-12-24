@@ -36,8 +36,8 @@ export function inEveryMood(c: CanvasRenderingContext2D, draw: (mood: Mood) => v
   const day = share[1] / (share[0] + share[1] + 1e-6);
   const dusk = share[2] / (share[0] + share[1] + share[2]);
   c.globalAlpha = 1;
-  draw(0);
-  if (day > 0.004) {
+  if (day < 0.996 && dusk < 0.996) draw(0); // else it would not be seen
+  if (day > 0.004 && dusk < 0.996) {
     c.globalAlpha = day;
     draw(1);
   }
