@@ -2,16 +2,16 @@ import { clamp, mix, smooth } from '../../engine/maths';
 import { scroll } from '../../engine/scroll';
 import { small, view } from '../../engine/view';
 import type { Pose } from '../../shiba/shiba';
-import { hallSpot } from '../hall';
+import { hallSpot, LANDED, roomBelow } from '../hall';
 import type { CaveView } from './cave';
 
 /** His feet are this far below the middle of his body, in model units. The path is that of the middle. */
 const BODY = 0.9;
 const LEAP = 0.135;
 const THROUGH = 0.285;
-const LANDING = 0.86;
 
-export const landing = (p: number) => clamp((p - LANDING) / 0.075);
+/** 0 while he falls, 1 when he stands. The floor comes up to meet him. */
+export const landing = () => clamp((0.6 - roomBelow()) / (0.6 - LANDED));
 
 /**
  * One unbroken flight: he crouches, leaps, tips over at the top, dives through the page, falls, levels out and lands.
@@ -24,7 +24,7 @@ export function flight(p: number, time: number, cave: CaveView | null, shakeY: n
 
   const { w, h } = view;
   const spot = hallSpot();
-  const down = landing(p);
+  const down = landing();
   const fallen = smooth(0, 1, (p - THROUGH) / 0.165);
   const bob = Math.sin(time / 520) * 7;
   const sway = Math.sin(time / 900) * 12 * (1 - down) * fallen;
@@ -34,7 +34,7 @@ export function flight(p: number, time: number, cave: CaveView | null, shakeY: n
   const now = mix(mix(startSize, fallSize, fallen), spot.size, down);
   const middle = mix(
     mix(holeY, h * (phone ? 0.72 : 0.56), fallen) + bob * fallen * (1 - down),
-    spot.y - BODY * spot.size,
+    spot.y + roomBelow() * h - BODY * spot.size,
     down * down,
   );
   return {
@@ -75,10 +75,7 @@ function leap(p: number, cave: CaveView, size: number): Pose {
 
 function fallMove(p: number, down: number): Pick<Pose, 'move' | 'frame'> {
   if (scroll.rising && down < 1) return { move: 'fly' };
-  if (down >= 1) {
-    if (p < 0.95) return { move: 'jump', frame: 15.3 };
-    return { move: scroll.moving ? 'run' : 'idle' };
-  }
+  if (down >= 1) return { move: 'jump', frame: 15.3 };
   if (p < 0.4) return { move: 'dive', frame: 14 + clamp((p - 0.35) / 0.05) * 8.8 };
   if (down > 0.3) return { move: 'dive', frame: Math.min(30, 24 + clamp((down - 0.3) / 0.6) * 6.8) };
   return { move: 'fall' };

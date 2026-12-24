@@ -46,8 +46,6 @@ export function putBack({ x, y, size }: Spot) {
 
 interface Job {
   wanted: number;
-  /** 0 to 1: how far the workshop has come up. */
-  near: number;
   /** Where he stands when he does nothing. */
   spot: Spot;
   /** Where he is now. */
@@ -59,7 +57,7 @@ interface Job {
 }
 
 /** One step of his work. Asked for another weapon he drops everything and goes. */
-export function work(dt: number, { wanted, near, spot, last, shown, show }: Job): Pose {
+export function work(dt: number, { wanted, spot, last, shown, show }: Job): Pose {
   const { at, unit } = workshop();
   const goal = at[wanted];
   const height = unit * (small() ? 0.35 : 0.95);
@@ -67,7 +65,7 @@ export function work(dt: number, { wanted, near, spot, last, shown, show }: Job)
   const pose = (move: Pose['move'], lift = 0, more: Partial<Pose> = {}): Pose => ({
     x: floor.x,
     y: spot.y - lift,
-    size: mix(spot.size, unit, near),
+    size: unit,
     move,
     facing: 1,
     grounded: lift < 2,
@@ -79,11 +77,6 @@ export function work(dt: number, { wanted, near, spot, last, shown, show }: Job)
     floor.x = goal;
     held = wanted;
     show(wanted);
-    return pose('idle');
-  }
-  if (near < 0.45) {
-    putBack(last);
-    phase = 'stand';
     return pose('idle');
   }
 
@@ -152,7 +145,7 @@ export function work(dt: number, { wanted, near, spot, last, shown, show }: Job)
   return pose('idle');
 }
 
-/** The weapon turns through the air back to its hook. `shift` is how far the page has pushed the workshop up. */
+/** The weapon turns through the air back to its hook. `shift` is how far the workshop is below its place, or above it. */
 export function drawFlying(dt: number, shift: number) {
   if (!flying) return;
   const f = flying;

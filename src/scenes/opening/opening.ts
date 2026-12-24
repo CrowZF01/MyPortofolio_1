@@ -1,4 +1,4 @@
-import { drawFerns, drawFog, drawMotes } from '../../engine/air';
+import { drawFog, drawMotes } from '../../engine/air';
 import { addDust, drawDust } from '../../engine/effects';
 import { clamp, ease, mix, smooth, still } from '../../engine/maths';
 import { progress, track } from '../../engine/scroll';
@@ -6,7 +6,7 @@ import type { Sky } from '../../engine/sky';
 import { reveal } from '../../engine/text';
 import { view } from '../../engine/view';
 import { attack, bladeThrough, drawShiba, land } from '../../shiba/shiba';
-import { hallSpot } from '../hall';
+import { hallSpot, roomBelow } from '../hall';
 import { drawBonfire } from './bonfire';
 import { type CaveView, coverWithPage, drawCave, lookAtCave } from './cave';
 import { drawForest, drawWind } from './fall';
@@ -78,29 +78,26 @@ export const openingSky = (): [Sky, number][] => [['projects', smooth(0.8, 0.98,
 /** How far this part has been scrolled, 0 to 1. */
 export const openingProgress = () => p;
 
-/** How far the hall has come up from below, 0 to 1. */
-export const hallRise = () => smooth(0.8, 0.93, p);
-
 export function drawOpeningWorld() {
   const depth = clamp((p - 0.3) / 0.57) * view.h * 3.4;
-  if (p > 0.02) drawForest(1 - smooth(0.925, 0.965, p), depth, cave);
+  if (p > 0.02) drawForest(smooth(0, 0.1, roomBelow()), depth, cave);
   if (cave) drawCave(cave, tear);
 }
 
+/** His feet reach the floor. After a quick scroll that is only noticed once the opening is over. */
+export function touchDown() {
+  if (!airborne) return;
+  airborne = false;
+  const { x, y } = hallSpot();
+  addDust(x, y + roomBelow() * view.h, 20, 190);
+  land();
+}
+
 export function drawOpeningStage(dt: number, time: number) {
-  const down = landing(p);
-  if (p >= 0.285) {
-    if (down >= 1 && airborne) {
-      const spot = hallSpot();
-      addDust(spot.x, spot.y, 20, 190);
-      shake = 0.7;
-      land();
-    }
-    airborne = down < 1;
-  }
+  if (landing() >= 1) touchDown();
+  else airborne = p >= 0.285;
   const { pose, insideHole } = flight(p, time, cave, shakeY);
   const inAir = 1 - smooth(0.9, 0.99, p);
-  const ferns = smooth(0.9, 0.985, p);
 
   drawWind(dt, smooth(0.38, 0.47, p) * (1 - smooth(0.88, 0.94, p)));
   if (cave) {
@@ -108,10 +105,8 @@ export function drawOpeningStage(dt: number, time: number) {
     drawTitle(dt, time, p, cave);
   }
   drawFog(dt, inAir * (1 - (cave?.opacity ?? 0)));
-  drawFerns(time, 'tall', ferns);
   drawDust(dt);
   drawShiba(dt, pose);
   if (cave && insideHole) coverWithPage(cave);
-  drawFerns(time, 'short', ferns);
   drawMotes(dt, inAir);
 }

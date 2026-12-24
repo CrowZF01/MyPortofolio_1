@@ -1,9 +1,9 @@
 import { PROJECTS } from '../../content/projects';
 import { drawSmallFlames } from '../../engine/flames';
 import { colourGlow, warmGlow } from '../../engine/images';
-import { mix, smooth, still } from '../../engine/maths';
+import { mix, still } from '../../engine/maths';
 import { drawThing, type Thing, thingReady } from '../../engine/things';
-import { onResize, small, view, world as c } from '../../engine/view';
+import { onResize, small, view } from '../../engine/view';
 import { WEAPONS } from '../../shiba/weapons';
 import { hallSpot } from '../hall';
 
@@ -39,11 +39,10 @@ onResize(() => {
 /** All measures of the workshop. Worked out again when the window changes. */
 export function workshop(): Plan {
   if (plan) return plan;
-  const { w, h } = view;
+  const { w } = view;
   const phone = small();
   const wide = w > 1240;
-  const floor = hallSpot().y;
-  const unit = phone ? Math.min(50, h * 0.06) : Math.min(122, h * 0.134, w * 0.082);
+  const { y: floor, size: unit } = hallSpot();
   const left = w * (phone ? 0.03 : wide ? 0.125 : 0.02);
   const right = w * (phone ? 0.97 : wide ? 0.655 : 0.63);
   const niches = wide ? ROOM + 1 : ROOM;
@@ -113,10 +112,9 @@ function furniture(p: Plan) {
 const lit = PROJECTS.map(() => 0);
 
 interface Scene {
-  /** 0 to 1: how far it has come up, and how much of it the next place has not taken over yet. */
-  near: number;
+  /** How much of it the next place has not taken over yet, 0 to 1. */
   opacity: number;
-  /** How far the page has pushed it up, 0 or less. */
+  /** How far the page has pushed it up at the end, 0 or less. */
   shift: number;
   wanted: number;
   /** The weapon the visitor points at, or -1. */
@@ -127,26 +125,22 @@ interface Scene {
   busy: boolean;
 }
 
-export function drawWorkshop(time: number, { near, opacity, shift, wanted, pointed, away, busy }: Scene) {
-  if (opacity <= 0.003 || near <= 0.002) return;
+export function drawWorkshop(c: CanvasRenderingContext2D, time: number, { opacity, shift, wanted, pointed, away, busy }: Scene) {
   const p = workshop();
-  const up = smooth(0, 1, near);
-  const strength = opacity * up;
-  const top = shift + (1 - up) * view.h * 0.3;
   c.save();
-  c.globalAlpha = strength;
-  c.drawImage(furniture(p), 0, top, view.w, view.h);
-  c.translate(0, top);
+  c.globalAlpha = opacity;
+  c.drawImage(furniture(p), 0, shift, view.w, view.h);
+  c.translate(0, shift);
 
   c.globalCompositeOperation = 'lighter';
   PROJECTS.forEach(({ weapon }, i) => {
     lit[i] = mix(lit[i], i === wanted ? 1 : i === pointed ? 0.8 : 0.22, still ? 1 : 0.14);
     const r = p.rack * 1.5;
-    c.globalAlpha = strength * lit[i] * 0.8;
+    c.globalAlpha = opacity * lit[i] * 0.8;
     c.drawImage(colourGlow(WEAPONS[weapon].colour), p.at[i] - r, p.base - p.rack * (p.phone ? 1.3 : 2.1) - r * 1.35, r * 2, r * 2.7);
   });
   c.globalCompositeOperation = 'source-over';
-  c.globalAlpha = strength;
+  c.globalAlpha = opacity;
   PROJECTS.forEach(({ weapon }, i) => {
     if (weapon === 'sword' || away(i)) return;
     c.save();
@@ -161,10 +155,10 @@ export function drawWorkshop(time: number, { near, opacity, shift, wanted, point
     const y = p.floor - p.unit * 0.36;
     const flicker = still ? 1 : 0.8 + 0.2 * Math.sin(time / 110) * Math.sin(time / 170);
     c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = strength * 0.5 * flicker;
+    c.globalAlpha = opacity * 0.5 * flicker;
     c.drawImage(warmGlow, x - p.unit * 3.4, y - p.unit * 3.6, p.unit * 6.8, p.unit * 6.4);
     c.globalCompositeOperation = 'source-over';
-    c.globalAlpha = strength * 0.95;
+    c.globalAlpha = opacity * 0.95;
     drawSmallFlames(c, x, y, p.unit * 0.62, time / 1000, still);
   }
   c.restore();

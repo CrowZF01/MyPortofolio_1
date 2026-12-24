@@ -45,9 +45,16 @@
   color: var(--soft);
 }
 
-.nav a.l:hover,
-.nav a.on {
+.nav a.l:hover {
   color: #fff;
+}
+
+/* the part you are in now */
+.nav a.l[aria-current=true] {
+  height: 34px;
+  background: var(--rune);
+  color: #17124A;
+  clip-path: polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);
 }
 
 .nav .cv {
@@ -83,7 +90,8 @@
 }
 
 @media (max-width: 820px) {
-  .nav a.l {
+  /* no room for all of them, so only the part you are in now */
+  .nav a.l:not([aria-current=true]) {
     display: none;
   }
 }

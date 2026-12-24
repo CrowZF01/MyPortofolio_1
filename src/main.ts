@@ -10,7 +10,6 @@ import './styles/road.css';
 import './styles/album.css';
 import './styles/ending.css';
 import './links';
-import { drawFerns } from './engine/air';
 import { drawButterfly, hint } from './engine/butterfly';
 import { cutAir, drawDust, drawHits } from './engine/effects';
 import { still } from './engine/maths';
@@ -20,17 +19,20 @@ import { drawSky } from './engine/sky';
 import { front, pace, resize, stage, stageCanvas, view, world } from './engine/view';
 import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
 import { camperInWindow, drawEnding, endingArrived, endingReady, inEnding } from './scenes/ending/ending';
-import { drawHall } from './scenes/hall';
-import { drawOpeningStage, drawOpeningWorld, hallRise, openingProgress, openingSky, updateOpening } from './scenes/opening/opening';
+import {
+  drawOpeningStage,
+  drawOpeningWorld,
+  openingProgress,
+  openingSky,
+  touchDown,
+  updateOpening,
+} from './scenes/opening/opening';
 import { startTitle } from './scenes/opening/title';
 import { detailsOpen, route } from './scenes/projects/details';
 import {
   atWork,
   drawProjects,
   drawReturning,
-  fernsLeft,
-  hallCamera,
-  hallVeil,
   leaveWork,
   pastOpening,
   projectsSpot,
@@ -62,8 +64,9 @@ type Place = 'hero' | 'arm' | 'room' | 'road' | 'part' | 'end';
 let place: Place | '' = '';
 function enter(next: Place) {
   if (next === place) return;
+  if (place === 'hero' && next === 'arm') touchDown();
   place = next;
-  links.forEach((a) => a.classList.toggle('on', a.hash === `#${place}`));
+  links.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${place}`)));
 }
 
 function placeNow(): Place {
@@ -106,7 +109,6 @@ function drawPage(dt: number, time: number) {
   world.clearRect(0, 0, view.w, view.h);
   world.imageSmoothingQuality = 'medium';
   if (place === 'hero') drawOpeningWorld();
-  drawHall(time, hallRise(), hallCamera(), hallVeil(), 1 - skillsArrived());
   drawProjects(time, 1 - skillsArrived());
   drawSkillsWorld(dt, time, skillsLeft());
   const water = roadArrived() * (1 - albumArrived());
@@ -128,7 +130,7 @@ function drawPage(dt: number, time: number) {
     resetTravel();
     stageCanvas.style.zIndex = '';
     drawOpeningStage(dt, time);
-  } else drawPageStage(dt, time);
+  } else drawPageStage(dt);
 
   drawEnding(dt, time);
 
@@ -145,7 +147,7 @@ const spotNow = () => {
   return skillsWantShiba() ? 1 : 0;
 };
 
-function drawPageStage(dt: number, time: number) {
+function drawPageStage(dt: number) {
   const before = shibaPose();
   let pose = travel(dt, SPOTS, spotNow(), before, teleporting());
   if (teleporting()) quitWork();
@@ -153,12 +155,9 @@ function drawPageStage(dt: number, time: number) {
   else leaveWork(before);
   // In front of the page, except in the opening, on the road and behind an open box, where the words matter more.
   stageCanvas.style.zIndex = (headingTo() === ROAD && !leaping()) || boxCovers() ? '' : '5';
-  const ferns = place === 'arm' ? fernsLeft() : 0;
-  drawFerns(time, 'tall', ferns);
   drawDust(dt);
   drawReturning(dt);
   drawShiba(dt, pose);
-  drawFerns(time, 'short', ferns);
 }
 
 teleportFollows(

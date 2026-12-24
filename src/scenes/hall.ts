@@ -1,10 +1,18 @@
 import { load, ready } from '../engine/images';
-import { smooth } from '../engine/maths';
+import { clamp, smooth } from '../engine/maths';
 import { pointer } from '../engine/pointer';
+import { topOf, track } from '../engine/scroll';
 import { small, view, world, worldCanvas } from '../engine/view';
 import type { Spot } from '../shiba/shiba';
 
-/** The glowing hall behind the projects. It is first seen when the shiba lands in it. */
+/** The glowing hall behind the projects. It comes up with the workshop in it, and the falling shiba lands on its floor. */
+const section = document.querySelector<HTMLElement>('#arm')!;
+track(section);
+
+/** How far below its place the room still is, in window heights: 1 while it is out of sight, 0 when it has arrived. */
+export const roomBelow = () => clamp(topOf(section) / view.h);
+/** When it is this near, his feet reach the floor. */
+export const LANDED = 0.04;
 
 /** Three layers that repeat sideways, each moving faster than the one behind it. */
 const LAYERS = [
@@ -16,11 +24,11 @@ const LAYERS = [
 /** Where on the floor he was last. 0 before he has been there. */
 export const floor = { x: 0 };
 
-/** Where the shiba lands: the middle of the floor, or the place he left it from. */
+/** Where the shiba lands once the room is in place: the middle of the floor, or where he left it from. */
 export const hallSpot = (): Spot => ({
   x: floor.x || view.w * 0.5,
   y: view.h * (small() ? 0.975 : 0.93),
-  size: small() ? 54 : Math.min(150, view.h * 0.172),
+  size: small() ? Math.min(50, view.h * 0.06) : Math.min(122, view.h * 0.134, view.w * 0.082),
 });
 
 function paint(c: CanvasRenderingContext2D, time: number, camera: number) {
@@ -45,24 +53,25 @@ const buffer = document.createElement('canvas');
 const bufferCtx = buffer.getContext('2d')!;
 
 /**
- * `rise` goes from 0 (still below the window) to 1 (in place). On the way up its top edge is faded.
- * `camera` moves it sideways, and `veil` (0 to 1) darkens it so words can be read on it.
- * `opacity` lets it melt into the next place.
+ * The hall with everything that `furnish` puts in it. On its way up its top edge is faded.
+ * `camera` moves the hall sideways, and `opacity` lets it melt into the next place.
  */
-export function drawHall(time: number, rise: number, camera: number, veil: number, opacity: number) {
-  if (rise <= 0 || opacity <= 0) return;
-  if (rise >= 1) {
-    world.globalAlpha = opacity;
-    paint(world, time, camera);
-    if (veil > 0) {
-      world.globalAlpha = opacity * veil * 0.44;
-      world.fillStyle = '#2A2490';
-      world.fillRect(0, 0, view.w, view.h);
-    }
-    world.globalAlpha = 1;
-    return;
-  }
+export function drawHall(time: number, camera: number, opacity: number, furnish: (c: CanvasRenderingContext2D, opacity: number) => void) {
+  const below = roomBelow();
+  if (below >= 1 || opacity <= 0.003) return;
   const { w, h, worldDensity } = view;
+  const all = (c: CanvasRenderingContext2D, alpha: number) => {
+    c.globalAlpha = alpha;
+    paint(c, time, camera);
+    // A little darker, so words can be read on it.
+    c.globalAlpha = alpha * 0.44;
+    c.fillStyle = '#2A2490';
+    c.fillRect(0, 0, w, h);
+    furnish(c, alpha);
+    c.globalAlpha = 1;
+  };
+  if (!below) return all(world, opacity);
+
   if (buffer.width !== worldCanvas.width || buffer.height !== worldCanvas.height) {
     buffer.width = worldCanvas.width;
     buffer.height = worldCanvas.height;
@@ -71,12 +80,12 @@ export function drawHall(time: number, rise: number, camera: number, veil: numbe
   b.setTransform(worldDensity, 0, 0, worldDensity, 0, 0);
   b.globalCompositeOperation = 'source-over';
   b.clearRect(0, 0, w, h);
-  paint(b, time, camera);
+  all(b, 1);
   b.globalCompositeOperation = 'destination-in';
   const edge = b.createLinearGradient(0, 0, 0, h * 0.34);
-  edge.addColorStop(0, `rgba(0,0,0,${smooth(0.95, 1, rise)})`);
+  edge.addColorStop(0, `rgba(0,0,0,${smooth(0.08, 0, below)})`);
   edge.addColorStop(1, '#000');
   b.fillStyle = edge;
   b.fillRect(0, 0, w, h);
-  world.drawImage(buffer, 0, (1 - rise) * 1.18 * h, w, h);
+  world.drawImage(buffer, 0, below * h, w, h);
 }

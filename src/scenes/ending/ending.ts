@@ -7,8 +7,9 @@ import { small, view } from '../../engine/view';
 import { presence, type Spot } from '../../shiba/shiba';
 import { drawCampfire, heat, startSmoke } from './campfire';
 import { drawCamper, drawHearts, giveHearts, loadCamper, perform } from './camper';
+import { prepareCircles } from './circle';
 import { drawOutside } from './sky';
-import { cast, casting, drawSpell, windOnFire } from './spell';
+import { cast, casting, drawSpell, drawSpellBelow, windOnFire } from './spell';
 import { easeMood, type EndingView, inEveryMood, mood, nextMood, share, tinted } from './view';
 
 /** The last scene: the shiba rests by a bonfire in the mouth of a cave. The sky outside follows the fire. */
@@ -54,12 +55,13 @@ export function prepareEnding() {
   }
   if (ready(cave) && caves.length < 3) caves.push(tinted(cave, 1440, CAVE_TINTS[caves.length]));
   else if (ready(tree) && trees.length < 3) trees.push(tinted(tree, 560, TREE_TINTS[trees.length], 'source-atop'));
+  else prepareCircles();
   return ready(cave) && ready(light) && caves.length === 3;
 }
 
 /* ---------- what the visitor can do ---------- */
 const label = () => {
-  fireButton.querySelector('span')!.textContent = ['Put the fire out', 'Light a small fire', 'Add more wood'][mood()];
+  fireButton.querySelector('span')!.textContent = ['Cast wind', 'Cast fire', 'Cast more fire'][mood()];
 };
 function changeFire() {
   if (nextMood() === 1) startSmoke();
@@ -69,7 +71,7 @@ label();
 
 fireButton.addEventListener('click', () => {
   if (still) changeFire();
-  else if (!casting()) cast(mood() === 0 ? 'wind' : 'fire', changeFire);
+  else if (!casting()) cast(mood() === 0 ? 'wind' : 'fire', mood() === 1 ? 0.75 : 1.1, changeFire);
 });
 
 const WORDS = ['Woof!', 'Thanks for coming this far.', 'Go on, write to Felix.'];
@@ -148,6 +150,7 @@ export function drawEnding(dt: number, time: number) {
   }
   c.globalCompositeOperation = 'source-over';
 
+  drawSpellBelow(v);
   drawCampfire(v, windOnFire());
   if (!greeted && top < view.h * 0.15 && presence.here && !still) {
     greeted = true;

@@ -1,12 +1,12 @@
 import { PROJECTS } from '../../content/projects';
 import { addSparks } from '../../engine/effects';
-import { clamp, ease, mix, still } from '../../engine/maths';
-import { bottomOf, topOf, track } from '../../engine/scroll';
+import { clamp, ease, mix, smooth, still } from '../../engine/maths';
+import { bottomOf, topOf } from '../../engine/scroll';
 import { small, view } from '../../engine/view';
 import { arm } from '../../shiba/sheets';
 import type { Pose, Spot } from '../../shiba/shiba';
 import { streak, WEAPONS } from '../../shiba/weapons';
-import { floor, hallSpot } from '../hall';
+import { drawHall, floor, hallSpot, LANDED, roomBelow } from '../hall';
 import { drawFlying, isAway, isBusy, putBack, tidyUp, work } from './work';
 import { drawWorkshop, workshop } from './workshop';
 
@@ -46,13 +46,12 @@ tabs.innerHTML = `${PROJECTS.map((p, i) => `<button type="button" data-tab="${i}
 const cards = [...strip.children] as HTMLElement[];
 const niches = [...rack.children] as HTMLElement[];
 const buttons = [...tabs.querySelectorAll('button')];
-track(section);
 
 /** The place on the page where a project is wanted. */
 export const placeOf = (i: number) => section.offsetTop + ((section.offsetHeight - view.h) * (i + 0.5)) / COUNT;
 
-/** The shiba has landed and the opening is over. */
-export const pastOpening = () => topOf(section) <= view.h * 0.98;
+/** The shiba has landed, and the opening is over. */
+export const pastOpening = () => roomBelow() <= LANDED;
 
 /* ---------- which project is wanted ---------- */
 let wanted = 0;
@@ -88,7 +87,7 @@ function show(i: number) {
   clearTimeout(leaving.get(card));
   card.classList.remove('off');
   card.classList.add('on');
-  if (still || near <= 0.6) return;
+  if (still) return;
   const b = card.getBoundingClientRect();
   const y = b.top + b.height * 0.47;
   streak(0.36, b.left - b.width * 0.25, y, b.width * 1.6, colour(i));
@@ -96,10 +95,10 @@ function show(i: number) {
 }
 
 /* ---------- the room ---------- */
-/** 0 to 1: how far the workshop has come up. */
-let near = 0;
-/** How far the page has pushed it up at the end, 0 or less. */
-const shift = () => Math.min(0, bottomOf(section) - view.h);
+/** How far the page has pushed the workshop up at the end, 0 or less. */
+const pushed = () => Math.min(0, bottomOf(section) - view.h);
+/** How far it is from its place, on its way in or out. */
+const shift = () => roomBelow() * view.h + pushed();
 
 let laidOut: ReturnType<typeof workshop> | null = null;
 /** Puts the names under their weapons, and him before the right one, when the window has changed. */
@@ -119,8 +118,7 @@ function layOut() {
 
 /** How far the hall has moved sideways. It follows him a little, and slowly. */
 let camera = 120;
-export const hallCamera = () => camera;
-export const hallVeil = () => (pastOpening() ? near : 0);
+let named = -1;
 
 /** `opening` is how far the opening has been scrolled while it is on screen, and undefined after it. */
 export function updateProjects(dt: number, opening?: number) {
@@ -128,15 +126,17 @@ export function updateProjects(dt: number, opening?: number) {
   choose();
   const top = topOf(section);
   if (opening !== undefined) {
-    near = 0;
     camera = 120;
     tidyUp();
+    show(-1);
     if (opening < 0.5) floor.x = 0;
   } else {
-    near = clamp(1 - top / (view.h * 0.7));
-    const towards = 120 + 30 * clamp(1 - top / view.h) + wanted * 9;
+    const towards = 150 + wanted * 9;
     camera = still ? towards : mix(camera, towards, ease(dt, 2.6));
   }
+  // The names come when the room is almost in place, because the page and the picture do not move up at quite the same moment.
+  const names = smooth(0.3, 0.05, roomBelow());
+  if (names !== named) rack.style.opacity = tabs.style.opacity = String((named = names));
   // The weapon that is wanted, and its neighbours, a while before they are needed.
   if (top < view.h * 3 && bottomOf(section) > 0)
     PROJECTS.forEach((p, i) => {
@@ -144,11 +144,12 @@ export function updateProjects(dt: number, opening?: number) {
     });
 }
 
-/** `opacity` lets it melt into the next place, together with the hall. */
+/** `opacity` lets it melt into the next place. */
 export function drawProjects(time: number, opacity: number) {
-  if (opacity <= 0.003 || near <= 0.002) return;
   const pointed = small() ? -1 : niches.findIndex((n) => n.matches(':hover'));
-  drawWorkshop(time, { near, opacity, shift: shift(), wanted, pointed, away: isAway, busy: isBusy() });
+  drawHall(time, camera, opacity, (c, alpha) =>
+    drawWorkshop(c, time, { opacity: alpha, shift: pushed(), wanted, pointed, away: isAway, busy: isBusy() }),
+  );
 }
 
 /** The weapon on its way back to the wall. */
@@ -157,18 +158,15 @@ export const drawReturning = (dt: number) => drawFlying(dt, shift());
 /* ---------- the shiba ---------- */
 export function projectsSpot(): Spot {
   const { x, y, size } = hallSpot();
-  return { x, y: y + shift(), size: mix(size, workshop().unit, near) };
+  return { x, y: y + shift(), size };
 }
 
 /** What he does while this is his place. */
 export function atWork(dt: number, last: Spot): Pose {
   const { x, y, size } = hallSpot();
-  return work(dt, { wanted, near, spot: { x, y: y + shift(), size }, last, shown, show });
+  return work(dt, { wanted, spot: { x, y: y + shift(), size }, last, shown, show });
 }
 /** He is somewhere else now. */
 export const leaveWork = (last: Spot) => putBack(last);
 /** He is gone at once, so the weapon is simply back on its hook. */
 export const quitWork = tidyUp;
-
-/** The ferns he landed between sink away as the workshop comes up. */
-export const fernsLeft = () => clamp(topOf(section) / (view.h * 0.4) - 1.5);

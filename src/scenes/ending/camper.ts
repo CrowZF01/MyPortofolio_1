@@ -2,7 +2,7 @@ import { load, ready } from '../../engine/images';
 import { type Point, still } from '../../engine/maths';
 import { drawFrame, fetchSheet, type SheetName } from '../../shiba/sheets';
 import { presence } from '../../shiba/shiba';
-import { PAWS } from './paws';
+import type { Element } from './circle';
 import type { EndingView } from './view';
 
 /** The shiba on his log, with the sword planted beside him. He waves, casts spells, and likes to be petted. */
@@ -11,8 +11,8 @@ type Act = 'sit' | 'cast' | 'gust' | 'joy' | 'wave';
 /** Number of frames, and how many go by in a second. */
 const ACTS: Record<Act, { frames: number; speed: number }> = {
   sit: { frames: 24, speed: 11.25 },
-  cast: { frames: 16, speed: 14 },
-  gust: { frames: 16, speed: 14 },
+  cast: { frames: 16, speed: 11 },
+  gust: { frames: 16, speed: 11 },
   joy: { frames: 20, speed: 22 },
   wave: { frames: 20, speed: 15 },
 };
@@ -52,11 +52,11 @@ function box({ dog: { x, y, unit } }: EndingView) {
   return { x: x - 3.05 * unit, y: y - 3.925 * unit, w, h: w * 0.75 };
 }
 
-/** Where his paws are now. */
-export function paws(v: EndingView, spell: 'cast' | 'gust'): Point[] {
+/** Where his front paw is when he holds both out for a spell, as fractions of that frame. */
+const PAW: Record<Element, Point> = { fire: [0.347, 0.652], wind: [0.342, 0.633] };
+export function paws(v: EndingView, spell: Element): Point {
   const b = box(v);
-  const at = act === 'cast' || act === 'gust' ? frame : 9;
-  return PAWS[spell][at].map(([x, y]) => [b.x + x * b.w, b.y + y * b.h]);
+  return [b.x + PAW[spell][0] * b.w, b.y + PAW[spell][1] * b.h];
 }
 
 export function drawCamper(v: EndingView) {
