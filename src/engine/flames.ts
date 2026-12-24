@@ -17,6 +17,25 @@ interface Fire {
   wind?: number;
 }
 
+/** A small fire without blur, cheap enough to draw on every frame. The opacity is that of the canvas. */
+export function drawSmallFlames(c: CanvasRenderingContext2D, x: number, y: number, size: number, t: number, still: boolean) {
+  for (const [heat, colour] of [[1, '#FF7A35'], [0.72, '#FFB04A'], [0.44, '#FFE9A0']] as const)
+    for (const side of [-1, 1, 0]) {
+      const flicker = still ? 1 : 1 + 0.16 * Math.sin(t * 8.3 + side * 2.1 + heat * 3);
+      const height = size * 1.7 * heat * flicker * (side ? 0.64 : 1);
+      const w = size * 0.42 * heat * (side ? 0.8 : 1);
+      const baseX = x + side * size * 0.4 * heat;
+      const tip = baseX + size * 0.18 * Math.sin(t * 5.1 + side * 1.7 + heat) * heat;
+      c.fillStyle = colour;
+      c.beginPath();
+      c.moveTo(tip, y - height);
+      c.bezierCurveTo(tip + w * 0.35, y - height * 0.62, baseX + w * 1.35, y - height * 0.42, baseX + w * 0.8, y);
+      c.lineTo(baseX - w * 0.8, y);
+      c.bezierCurveTo(baseX - w * 1.35, y - height * 0.42, tip - w * 0.55, y - height * 0.55, tip, y - height);
+      c.fill();
+    }
+}
+
 export function drawFlames(c: CanvasRenderingContext2D, { x, y, size, time: t, blur, wind = 0 }: Fire) {
   for (const [heat, colour] of HEATS)
     for (const side of [-1, 1, 0]) {

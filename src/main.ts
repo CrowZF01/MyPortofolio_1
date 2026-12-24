@@ -21,17 +21,20 @@ import { front, pace, resize, stage, stageCanvas, view, world } from './engine/v
 import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
 import { camperInWindow, drawEnding, endingArrived, inEnding } from './scenes/ending/ending';
 import { drawHall } from './scenes/hall';
-import { drawOpeningStage, drawOpeningWorld, hallRise, openingSky, updateOpening } from './scenes/opening/opening';
+import { drawOpeningStage, drawOpeningWorld, hallRise, openingProgress, openingSky, updateOpening } from './scenes/opening/opening';
 import { startTitle } from './scenes/opening/title';
 import { detailsOpen, route } from './scenes/projects/details';
 import {
+  atWork,
+  drawProjects,
+  drawReturning,
   fernsLeft,
   hallCamera,
   hallVeil,
+  leaveWork,
   pastOpening,
   projectsSpot,
   updateProjects,
-  weaponNow,
 } from './scenes/projects/projects';
 import { drawJellyfish, drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba } from './scenes/road';
 import { inSkills, skillsArrived, skillsSpot, skillsWantShiba, updateSkills } from './scenes/skills/skills';
@@ -84,7 +87,7 @@ function frame(now: number) {
 function drawPage(dt: number, time: number) {
   updateOpening(dt, time);
   enter(placeNow());
-  updateProjects(dt, place === 'arm');
+  updateProjects(dt, place === 'hero' ? openingProgress() : undefined);
   updateSkills(dt, time);
 
   world.setTransform(view.worldDensity, 0, 0, view.worldDensity, 0, 0);
@@ -92,6 +95,7 @@ function drawPage(dt: number, time: number) {
   world.imageSmoothingQuality = 'medium';
   if (place === 'hero') drawOpeningWorld();
   drawHall(time, hallRise(), hallCamera(), hallVeil(), 1 - skillsArrived());
+  drawProjects(time, 1 - skillsArrived());
   const water = roadArrived() * (1 - albumArrived());
   drawRoadWorld(water);
   drawAlbumWorld(time, albumArrived() * (1 - endingArrived()));
@@ -129,13 +133,19 @@ const spotNow = () => {
 };
 
 function drawPageStage(dt: number, time: number) {
-  const pose = travel(dt, SPOTS, spotNow(), shibaPose(), teleporting());
+  const before = shibaPose();
+  let pose = travel(dt, SPOTS, spotNow(), before, teleporting());
+  if (!teleporting()) {
+    if (headingTo() === 0 && !leaping()) pose = atWork(dt, before);
+    else leaveWork(before);
+  }
   // In front of the page, except in the opening and on the road, where the words matter more.
   stageCanvas.style.zIndex = headingTo() === ROAD && !leaping() ? '' : '5';
   const ferns = place === 'arm' ? fernsLeft() : 0;
   drawFerns(time, 'tall', ferns);
   drawDust(dt);
-  drawShiba(dt, { ...pose, weapon: headingTo() === 0 ? weaponNow() : 'sword' });
+  drawReturning(dt);
+  drawShiba(dt, pose);
   drawFerns(time, 'short', ferns);
 }
 

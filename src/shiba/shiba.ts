@@ -78,7 +78,7 @@ export const land = () => {
 
 /** A click anywhere makes him attack on the spot, if he is standing. */
 export function attackOnClick() {
-  if (still || opacity < 0.5 || !(pose.move === 'idle' || pose.move === 'run')) return;
+  if (still || opacity < 0.5 || !pose.grounded || !(pose.move === 'idle' || pose.move === 'run')) return;
   if (attacking < 0 || attacking > 0.22) attack();
 }
 
@@ -87,7 +87,12 @@ const slashFrame = (t: number) =>
   Math.min(19, t < 0.17 ? (t / 0.17) * 5.49 : 5.49 + ((t - 0.17) / (FIRST_SLASH.length - 0.17)) * 13.92);
 
 /** How many frames go by in a second, for the movements that follow the clock. */
-const speedOf = (move: Move) => (move === 'run' ? 18 : move !== 'idle' ? 13.5 : weapon === 'sword' ? 9 : 10);
+const speedOf = (move: Move) => {
+  if (move === 'sprint') return 27;
+  if (move === 'run') return 18;
+  if (move !== 'idle') return 13.5;
+  return weapon === 'sword' ? 9 : 10;
+};
 
 function nextPicture(dt: number): Picture {
   const { move, frame, x, y, size } = pose;
@@ -112,6 +117,11 @@ function nextPicture(dt: number): Picture {
   clock += dt * speedOf(move);
   return { name, frame: clock };
 }
+
+/** Takes something else in his hands, without any show. */
+export const take = (next: Weapon) => {
+  weapon = next;
+};
 
 /** One weapon turns into the next in a puff of dust and sparks. */
 function hold(next: Weapon) {

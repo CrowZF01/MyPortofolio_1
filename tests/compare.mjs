@@ -95,7 +95,7 @@ for (const [width, height] of SIZES) {
         await page.waitForTimeout(700); // pictures that are only fetched once they are needed
         await page.evaluate(() => window.__run(2000));
         // The progress line in the menu depends on how long the whole page is, so it is left out.
-        shots.push(await page.screenshot({ style: '#bar{visibility:hidden}' }));
+        shots.push(await page.screenshot({ style: '#bar{visibility:hidden}', animations: 'disabled' }));
       } else shots.push(await page.locator('.nav').screenshot({ style: 'canvas,.vg,main,footer{display:none!important}' }));
       await writeFile(new URL(`${width}-${section ?? 'nav'}-${point ?? 0}-${i ? 'site' : 'mockup'}.png`, OUT), shots[i]);
     }

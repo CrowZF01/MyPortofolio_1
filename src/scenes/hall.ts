@@ -13,11 +13,14 @@ const LAYERS = [
   { image: load('near'), speed: 0.62 },
 ];
 
-/** Where the shiba stands: the middle of the floor. */
+/** Where on the floor he was last. 0 before he has been there. */
+export const floor = { x: 0 };
+
+/** Where the shiba lands: the middle of the floor, or the place he left it from. */
 export const hallSpot = (): Spot => ({
-  x: view.w * 0.5,
+  x: floor.x || view.w * 0.5,
   y: view.h * (small() ? 0.975 : 0.93),
-  size: small() ? Math.min(54, view.h * 0.064) : Math.min(150, view.h * 0.172),
+  size: small() ? 54 : Math.min(150, view.h * 0.172),
 });
 
 function paint(c: CanvasRenderingContext2D, time: number, camera: number) {
@@ -52,7 +55,7 @@ export function drawHall(time: number, rise: number, camera: number, veil: numbe
     world.globalAlpha = opacity;
     paint(world, time, camera);
     if (veil > 0) {
-      world.globalAlpha = opacity * veil * 0.34;
+      world.globalAlpha = opacity * veil * 0.44;
       world.fillStyle = '#2A2490';
       world.fillRect(0, 0, view.w, view.h);
     }

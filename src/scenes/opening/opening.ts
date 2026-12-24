@@ -75,6 +75,9 @@ export function updateOpening(dt: number, time: number) {
 
 export const openingSky = (): [Sky, number][] => [['projects', smooth(0.8, 0.98, p)]];
 
+/** How far this part has been scrolled, 0 to 1. */
+export const openingProgress = () => p;
+
 /** How far the hall has come up from below, 0 to 1. */
 export const hallRise = () => smooth(0.8, 0.93, p);
 

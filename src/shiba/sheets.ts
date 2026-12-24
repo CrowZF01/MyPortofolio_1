@@ -51,7 +51,16 @@ function fetchNext() {
 }
 
 /** The movements that look the same whatever he holds. */
-const MOVES = { run: 'run', jump: 'jump', dive: 'dive', fall: 'sky', fly: 'fly' } as const satisfies Record<string, SheetName>;
+const MOVES = {
+  run: 'run',
+  jump: 'jump',
+  dive: 'dive',
+  fall: 'sky',
+  fly: 'fly',
+  /** With empty hands: at full speed, and a leap to take something from the wall. */
+  sprint: 'free-run',
+  reach: 'free-grab',
+} as const satisfies Record<string, SheetName>;
 export type Move = keyof typeof MOVES | 'idle' | 'attack';
 
 /** Which picture shows this. `style` says which of the three attacks. The katana's own pictures have their own names. */
@@ -60,6 +69,9 @@ export function sheetOf(weapon: Weapon, move: Move, style: number): SheetName {
   if (weapon === 'sword') return move === 'idle' ? 'idle' : (['slash', 'ears-b', 'ears-c'] as const)[style];
   return move === 'idle' ? `${weapon}-idle` : (`${weapon}-${(['atk', 'b', 'c'] as const)[style]}` as const);
 }
+
+/** He can stand and strike with it. */
+export const armed = (weapon: Weapon) => has(sheetOf(weapon, 'idle', 0)) && has(sheetOf(weapon, 'attack', 0));
 
 /** Fetches everything he does with one weapon. */
 export function arm(weapon: Weapon) {
@@ -70,7 +82,7 @@ export function arm(weapon: Weapon) {
 /** Which of the three attacks can be shown already. The first always counts. */
 export const readyAttacks = (weapon: Weapon) => [0, 1, 2].filter((i) => !i || has(sheetOf(weapon, 'attack', i)));
 
-for (const name of ['idle', 'slash', 'jump', 'dive', 'sky', 'fly', 'run'] as const) fetchSheet(name);
+for (const name of ['idle', 'slash', 'jump', 'dive', 'sky', 'fly', 'run', 'free-run', 'free-grab'] as const) fetchSheet(name);
 
 /** Once the opening is on screen the rest can come. A phone waits until each part is near, to save data and memory. */
 export function fetchTheRest() {

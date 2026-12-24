@@ -103,7 +103,7 @@ const bigSnip = ({ x, y, size, colour }: Hit) => {
 };
 
 /** A streak straight ahead. */
-const streak = (life: number, x: number, y: number, reach: number, colour: string) =>
+export const streak = (life: number, x: number, y: number, reach: number, colour: string) =>
   addFlash(life, (c, done) => {
     const length = reach * (0.4 + 0.6 * clamp(done * 3));
     const wide = 26 * (1 - done);
@@ -129,15 +129,12 @@ const lunge = ({ x, y, size, colour }: Hit) => {
   addSparks(x + size * 3.9, y - size * 0.55, 18, 420, colour);
 };
 
-/** A ring and ten rays, where the weapon strikes something in front of him. */
-const burst = ({ x, y, size, colour }: Hit) => {
-  const radius = size * 1.5;
-  const cx = x + size * 2.9;
-  const cy = y - size * 0.8;
-  addFlash(0.42, (c, done) => {
+/** A ring and ten rays. */
+export const rays = (life: number, x: number, y: number, radius: number, colour: string) =>
+  addFlash(life, (c, done) => {
     const grown = Math.sqrt(done);
     c.save();
-    c.translate(cx, cy);
+    c.translate(x, y);
     c.globalAlpha = 1 - done;
     c.strokeStyle = '#fff';
     c.shadowColor = colour;
@@ -161,7 +158,11 @@ const burst = ({ x, y, size, colour }: Hit) => {
     c.stroke();
     c.restore();
   });
-  addSparks(cx, cy, 24, 460, colour);
+
+/** Where the weapon strikes something in front of him. */
+const burst = ({ x, y, size, colour }: Hit) => {
+  rays(0.42, x + size * 2.9, y - size * 0.8, size * 1.5, colour);
+  addSparks(x + size * 2.9, y - size * 0.8, 24, 460, colour);
 };
 
 const fountain = ({ x, y, size, colour }: Hit) => addFountain(x + size * 1.2, y - size * 0.4, size * 0.6, colour);
@@ -194,7 +195,7 @@ const pillar = (hit: Hit) => {
   fountain(hit);
 };
 
-/** The first attack of every weapon is its own; the pictures of the other two are s-<weapon>-b and -c. */
+/** The first attack of every weapon is its own; the pictures of the other two are a-<weapon>-b and -c. */
 export const WEAPONS: Record<Weapon, { colour: string; attacks: [Attack, Attack, Attack] }> = {
   sword: {
     colour: SWORD_BLUE,

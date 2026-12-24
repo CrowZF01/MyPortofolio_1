@@ -20,7 +20,7 @@ document.querySelectorAll('.nav, main, footer').forEach((area) =>
     const link = (e.target as Element).closest<HTMLElement>('a[href^="#"], [data-tab]');
     if (!link) return;
     e.preventDefault();
-    if (link.dataset.tab) return goTo(placeOf(Number(link.dataset.tab)), true);
+    if (link.dataset.tab) return goTo(placeOf(Number(link.dataset.tab)), false);
     const part = document.querySelector<HTMLElement>((link as HTMLAnchorElement).hash)!;
     const place = placeOfPart(part);
     if (still || Math.abs(place - scrollY) <= view.h * 1.6) goTo(place, true);

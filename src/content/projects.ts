@@ -22,7 +22,7 @@ export interface Project {
 
 const repo = (name: string) => `https://github.com/CrowZF01/${name}`;
 
-/** In the order they pass by. A new project only needs a new block here and its pictures. */
+/** In the order they hang on the wall. A new project needs a block here, its pictures, and a weapon in shiba/weapons.ts. */
 export const PROJECTS: Project[] = [
   {
     id: 'vlr-agent',

@@ -63,6 +63,14 @@ export const warmGlow = glow([
   [1, 'rgba(255,120,80,0)'],
 ]);
 
+const colours = new Map<string, HTMLCanvasElement>();
+/** The same light in any colour, given as #RRGGBB. */
+export function colourGlow(colour: string) {
+  let light = colours.get(colour);
+  if (!light) colours.set(colour, (light = glow([[0, colour], [0.45, `${colour}66`], [1, `${colour}00`]])));
+  return light;
+}
+
 /** A soft cloud, used for dust and for fog. */
 export const cloud = (() => {
   const { canvas, ctx } = canvasOf(128);
