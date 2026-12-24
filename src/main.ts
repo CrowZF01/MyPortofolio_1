@@ -6,6 +6,8 @@ import './styles/opening.css';
 import './styles/projects.css';
 import './styles/details.css';
 import './styles/skills.css';
+import './styles/road.css';
+import './styles/album.css';
 import './links';
 import { drawFerns } from './engine/air';
 import { drawButterfly } from './engine/butterfly';
@@ -15,6 +17,7 @@ import { updatePointer } from './engine/pointer';
 import { progress, track, updateScroll } from './engine/scroll';
 import { drawSky } from './engine/sky';
 import { front, resize, stage, stageCanvas, view, world } from './engine/view';
+import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
 import { drawHall } from './scenes/hall';
 import { drawOpeningStage, drawOpeningWorld, hallRise, openingSky, updateOpening } from './scenes/opening/opening';
 import { startTitle } from './scenes/opening/title';
@@ -28,25 +31,34 @@ import {
   updateProjects,
   weaponNow,
 } from './scenes/projects/projects';
+import { drawJellyfish, drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba } from './scenes/road';
 import { inSkills, skillsArrived, skillsSpot, skillsWantShiba, updateSkills } from './scenes/skills/skills';
 import { arm } from './shiba/sheets';
 import { attackOnClick, drawShiba, shibaPose } from './shiba/shiba';
-import { headingTo, resetTravel, travel } from './shiba/travel';
+import { headingTo, leaping, resetTravel, travel } from './shiba/travel';
 
 const page = document.querySelector('main')!;
 const bar = document.querySelector<HTMLElement>('#bar')!;
 track(page);
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav a.l')];
-type Place = 'hero' | 'arm' | 'room';
+type Place = 'hero' | 'arm' | 'room' | 'road' | 'part';
 let place: Place | '' = '';
 function enter(next: Place) {
   if (next === place) return;
   place = next;
   links.forEach((a) => a.classList.toggle('on', a.hash === `#${place}`));
-  // In the opening the shiba is behind the words, everywhere else in front of the page.
-  stageCanvas.style.zIndex = place === 'hero' ? '' : '5';
 }
+
+function placeNow(): Place {
+  if (!pastOpening()) return 'hero';
+  if (inAlbum()) return 'part';
+  if (inRoad()) return 'road';
+  return inSkills() ? 'room' : 'arm';
+}
+
+/** Something lies over the page, so the page itself does not answer to clicks. */
+const covered = () => detailsOpen() || albumOpen();
 
 let last = performance.now();
 function frame(now: number) {
@@ -65,7 +77,7 @@ function frame(now: number) {
 
 function drawPage(dt: number, time: number) {
   updateOpening(dt, time);
-  enter(!pastOpening() ? 'hero' : inSkills() ? 'room' : 'arm');
+  enter(placeNow());
   updateProjects(dt, place === 'arm');
   updateSkills(dt, time);
 
@@ -74,12 +86,23 @@ function drawPage(dt: number, time: number) {
   world.imageSmoothingQuality = 'medium';
   if (place === 'hero') drawOpeningWorld();
   drawHall(time, hallRise(), hallCamera(), hallVeil(), 1 - skillsArrived());
+  const water = roadArrived() * (1 - albumArrived());
+  drawRoadWorld(water);
+  drawAlbumWorld(time, albumArrived());
 
-  drawSky(dt, [...openingSky(), ['skills', skillsArrived()]]);
+  drawSky(dt, [
+    ...openingSky(),
+    ['skills', skillsArrived()],
+    ['road', roadArrived()],
+    ['album', albumArrived()],
+  ]);
+
+  drawJellyfish(dt, water);
 
   stage.clearRect(0, 0, view.w, view.h);
   if (place === 'hero') {
     resetTravel();
+    stageCanvas.style.zIndex = '';
     drawOpeningStage(dt, time);
   } else drawPageStage(dt, time);
 
@@ -87,10 +110,19 @@ function drawPage(dt: number, time: number) {
 }
 
 /** The shiba's spots after the opening, in page order. */
-const SPOTS = [projectsSpot, skillsSpot];
+const SPOTS = [projectsSpot, skillsSpot, roadSpot, albumSpot];
+const ROAD = 2;
+
+const spotNow = () => {
+  if (albumWantsShiba()) return 3;
+  if (roadWantsShiba()) return ROAD;
+  return skillsWantShiba() ? 1 : 0;
+};
 
 function drawPageStage(dt: number, time: number) {
-  const pose = travel(dt, SPOTS, skillsWantShiba() ? 1 : 0, shibaPose());
+  const pose = travel(dt, SPOTS, spotNow(), shibaPose());
+  // In front of the page, except in the opening and on the road, where the words matter more.
+  stageCanvas.style.zIndex = headingTo() === ROAD && !leaping() ? '' : '5';
   const ferns = place === 'arm' ? fernsLeft() : 0;
   drawFerns(time, 'tall', ferns);
   drawDust(dt);
@@ -103,14 +135,14 @@ function drawPageStage(dt: number, time: number) {
 addEventListener(
   'pointerdown',
   (e) => {
-    if (detailsOpen()) return;
+    if (covered()) return;
     if (e.pointerType !== 'touch') attackOnClick();
     if (e.pointerType !== 'touch' || place === 'hero') cutAir(e.clientX, e.clientY);
   },
   { passive: true },
 );
 addEventListener('click', (e) => {
-  if ((e as PointerEvent).pointerType !== 'touch' || detailsOpen()) return;
+  if ((e as PointerEvent).pointerType !== 'touch' || covered()) return;
   attackOnClick();
   if (place !== 'hero') cutAir(e.clientX, e.clientY);
 });

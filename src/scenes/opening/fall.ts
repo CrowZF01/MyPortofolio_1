@@ -1,4 +1,4 @@
-import { load, ready } from '../../engine/images';
+import { load, put, ready } from '../../engine/images';
 import { still } from '../../engine/maths';
 import { pointer } from '../../engine/pointer';
 import { scroll } from '../../engine/scroll';
@@ -30,23 +30,6 @@ function soften(image: HTMLImageElement) {
   c.fillRect(0, 0, canvas.width, canvas.height);
   softened.set(image, canvas);
   return canvas;
-}
-
-function put(image: HTMLCanvasElement | HTMLImageElement | undefined, x: number, y: number, w: number, mirrored: boolean) {
-  if (!image) return;
-  const [iw, ih] = image instanceof HTMLImageElement ? [image.naturalWidth, image.naturalHeight] : [image.width, image.height];
-  if (!iw) return;
-  const h = (w * ih) / iw;
-  if (y > view.h || y + h < 0 || x > view.w || x + w < 0) return;
-  if (!mirrored) {
-    world.drawImage(image, x, y, w, h);
-    return;
-  }
-  world.save();
-  world.translate(x + w, y);
-  world.scale(-1, 1);
-  world.drawImage(image, 0, 0, w, h);
-  world.restore();
 }
 
 /** `depth` is how far he has fallen, in pixels. While the cave is there, the forest is seen through the hole. */

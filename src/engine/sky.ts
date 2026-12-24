@@ -19,6 +19,8 @@ const SKIES = {
   opening: palette('#3A42C2', '#7B84F2', '#D987DA', '#F1F0FF', 0.62, 0.62, 0.8),
   projects: palette('#3348C4', '#6C86EE', '#A272E0', '#E4EDF9', 0.6, 0.66, 0.7),
   skills: palette('#3631AA', '#7560DA', '#BF69C9', '#CFC4FF', 0.6, 0.55, 0.5),
+  road: palette('#2C7FD0', '#38AFD6', '#5B52CC', '#DFFFF8', 0.5, 0.62, 0.36),
+  album: palette('#4A3FC4', '#A67CF0', '#F08FC4', '#FFE1F2', 0.6, 0.6, 0.44),
 };
 export type Sky = keyof typeof SKIES;
 

@@ -1,11 +1,37 @@
+import { view, world } from './view';
+
+const loaded = new Map<string, HTMLImageElement>();
+
+/** Fetches public/img/<name>.webp. The same picture is only ever fetched once. */
 export const load = (name: string) => {
+  const known = loaded.get(name);
+  if (known) return known;
   const image = new Image();
   image.src = `${import.meta.env.BASE_URL}img/${name}.webp`;
   image.decode().catch(() => {});
+  loaded.set(name, image);
   return image;
 };
 
 export const ready = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
+
+/** Draws a picture on the world layer at a width, if any of it is in the window. */
+export function put(image: HTMLCanvasElement | HTMLImageElement | undefined, x: number, y: number, w: number, mirrored = false) {
+  if (!image) return;
+  const [iw, ih] = image instanceof HTMLImageElement ? [image.naturalWidth, image.naturalHeight] : [image.width, image.height];
+  if (!iw) return;
+  const h = (w * ih) / iw;
+  if (y > view.h || y + h < 0 || x > view.w || x + w < 0) return;
+  if (!mirrored) {
+    world.drawImage(image, x, y, w, h);
+    return;
+  }
+  world.save();
+  world.translate(x + w, y);
+  world.scale(-1, 1);
+  world.drawImage(image, 0, 0, w, h);
+  world.restore();
+}
 
 const canvasOf = (size: number) => {
   const canvas = document.createElement('canvas');
