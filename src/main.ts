@@ -5,33 +5,47 @@ import './styles/controls.css';
 import './styles/opening.css';
 import './styles/projects.css';
 import './styles/details.css';
+import './styles/skills.css';
 import './links';
+import { drawFerns } from './engine/air';
 import { drawButterfly } from './engine/butterfly';
-import { drawHits } from './engine/effects';
+import { cutAir, drawDust, drawHits } from './engine/effects';
 import { still } from './engine/maths';
 import { updatePointer } from './engine/pointer';
 import { progress, track, updateScroll } from './engine/scroll';
 import { drawSky } from './engine/sky';
 import { front, resize, stage, stageCanvas, view, world } from './engine/view';
 import { drawHall } from './scenes/hall';
-import { cutAir, drawOpeningStage, drawOpeningWorld, hallRise, openingSky, updateOpening } from './scenes/opening/opening';
+import { drawOpeningStage, drawOpeningWorld, hallRise, openingSky, updateOpening } from './scenes/opening/opening';
 import { startTitle } from './scenes/opening/title';
 import { detailsOpen, route } from './scenes/projects/details';
-import { drawProjectsStage, hallCamera, hallVeil, inProjects, updateProjects } from './scenes/projects/projects';
-import { attackOnClick } from './shiba/shiba';
+import {
+  fernsLeft,
+  hallCamera,
+  hallVeil,
+  pastOpening,
+  projectsSpot,
+  updateProjects,
+  weaponNow,
+} from './scenes/projects/projects';
+import { inSkills, skillsArrived, skillsSpot, skillsWantShiba, updateSkills } from './scenes/skills/skills';
+import { arm } from './shiba/sheets';
+import { attackOnClick, drawShiba, shibaPose } from './shiba/shiba';
+import { headingTo, resetTravel, travel } from './shiba/travel';
 
 const page = document.querySelector('main')!;
 const bar = document.querySelector<HTMLElement>('#bar')!;
 track(page);
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav a.l')];
-let place = '';
-function enter(next: string) {
+type Place = 'hero' | 'arm' | 'room';
+let place: Place | '' = '';
+function enter(next: Place) {
   if (next === place) return;
   place = next;
   links.forEach((a) => a.classList.toggle('on', a.hash === `#${place}`));
-  // In the projects the shiba stands in front of the page, in the opening behind the words.
-  stageCanvas.style.zIndex = place === 'arm' ? '5' : '';
+  // In the opening the shiba is behind the words, everywhere else in front of the page.
+  stageCanvas.style.zIndex = place === 'hero' ? '' : '5';
 }
 
 let last = performance.now();
@@ -51,38 +65,60 @@ function frame(now: number) {
 
 function drawPage(dt: number, time: number) {
   updateOpening(dt, time);
-  updateProjects(dt);
-  enter(inProjects() ? 'arm' : 'hero');
+  enter(!pastOpening() ? 'hero' : inSkills() ? 'room' : 'arm');
+  updateProjects(dt, place === 'arm');
+  updateSkills(dt, time);
 
   world.setTransform(view.worldDensity, 0, 0, view.worldDensity, 0, 0);
   world.clearRect(0, 0, view.w, view.h);
   world.imageSmoothingQuality = 'medium';
   if (place === 'hero') drawOpeningWorld();
-  drawHall(time, hallRise(), hallCamera(), hallVeil());
+  drawHall(time, hallRise(), hallCamera(), hallVeil(), 1 - skillsArrived());
 
-  drawSky(dt, openingSky());
+  drawSky(dt, [...openingSky(), ['skills', skillsArrived()]]);
 
   stage.clearRect(0, 0, view.w, view.h);
-  if (place === 'hero') drawOpeningStage(dt, time);
-  else drawProjectsStage(dt, time);
+  if (place === 'hero') {
+    resetTravel();
+    drawOpeningStage(dt, time);
+  } else drawPageStage(dt, time);
 
   bar.style.transform = `scaleX(${progress(page)})`;
 }
 
-// A mouse attacks when the button goes down. A finger only when it was a tap, so scrolling never attacks.
-const strike = () => !detailsOpen() && attackOnClick();
+/** The shiba's spots after the opening, in page order. */
+const SPOTS = [projectsSpot, skillsSpot];
+
+function drawPageStage(dt: number, time: number) {
+  const pose = travel(dt, SPOTS, skillsWantShiba() ? 1 : 0, shibaPose());
+  const ferns = place === 'arm' ? fernsLeft() : 0;
+  drawFerns(time, 'tall', ferns);
+  drawDust(dt);
+  drawShiba(dt, { ...pose, weapon: headingTo() === 0 ? weaponNow() : 'sword' });
+  drawFerns(time, 'short', ferns);
+}
+
+// Every click cuts the air, and makes the shiba attack. A finger does it only with a tap, so swiping stays calm.
+// The one exception is the opening, where every touch cuts.
 addEventListener(
   'pointerdown',
   (e) => {
-    if (e.pointerType !== 'touch') strike();
-    if (place === 'hero' && !detailsOpen()) cutAir(e.clientX, e.clientY);
+    if (detailsOpen()) return;
+    if (e.pointerType !== 'touch') attackOnClick();
+    if (e.pointerType !== 'touch' || place === 'hero') cutAir(e.clientX, e.clientY);
   },
   { passive: true },
 );
-addEventListener('click', (e) => (e as PointerEvent).pointerType === 'touch' && strike());
+addEventListener('click', (e) => {
+  if ((e as PointerEvent).pointerType !== 'touch' || detailsOpen()) return;
+  attackOnClick();
+  if (place !== 'hero') cutAir(e.clientX, e.clientY);
+});
 
 resize();
 Promise.all([document.fonts.load('900 80px Cinzel', 'FELIX'), document.fonts.ready]).then(startTitle, startTitle);
 setTimeout(startTitle, 2500);
 route();
 requestAnimationFrame(frame);
+// The other two attacks of the sword can wait until the opening is on screen.
+addEventListener('load', () => arm('sword'));

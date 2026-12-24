@@ -1,11 +1,10 @@
 import { PROJECTS } from '../../content/projects';
-import { drawFerns } from '../../engine/air';
-import { drawDust } from '../../engine/effects';
 import { clamp, smooth, still } from '../../engine/maths';
-import { progress, topOf, track } from '../../engine/scroll';
+import { bottomOf, progress, topOf, track } from '../../engine/scroll';
 import { view } from '../../engine/view';
 import { arm } from '../../shiba/sheets';
-import { attack, drawShiba, hasJustAttacked, isAttacking } from '../../shiba/shiba';
+import { attack, hasJustAttacked, isAttacking, type Spot } from '../../shiba/shiba';
+import { headingTo, leaping } from '../../shiba/travel';
 import { hallSpot } from '../hall';
 
 /** The shiba stands still in the middle of the hall while the projects go by behind him. */
@@ -46,18 +45,19 @@ track(section);
 /** The place on the page where a project stands in the middle. */
 export const placeOf = (i: number) => section.offsetTop + ((section.offsetHeight - view.h) * (i + MARGIN)) / LENGTH;
 
-/** The shiba has landed and the projects have started. */
-export const inProjects = () => topOf(section) <= view.h * 0.98;
+/** The shiba has landed and the opening is over. */
+export const pastOpening = () => topOf(section) <= view.h * 0.98;
 
 /** Which project is in the middle. Between two of them it has a fraction. */
 let position = 0;
 let current = -1;
 let sinceAttack = 0;
 
-export function updateProjects(dt: number) {
+/** `here` is true while this is the part on screen. */
+export function updateProjects(dt: number, here: boolean) {
   const top = topOf(section);
   if (top < view.h * 3) arm(PROJECTS[0].weapon); // fetched while he is still falling
-  if (top > view.h * 1.1) return;
+  if (top > view.h * 1.1 || bottomOf(section) < 0) return;
   const at = progress(section) * LENGTH - MARGIN;
   // Each project rests for a while, then slides on.
   const whole = Math.floor(clamp(at, 0, LAST));
@@ -67,10 +67,10 @@ export function updateProjects(dt: number) {
   const nearest = Math.round(position);
   if (nearest !== current) select(nearest);
 
-  if (!inProjects()) return;
+  if (!here) return;
   arm(PROJECTS[current].weapon);
   if (current < LAST) arm(PROJECTS[current + 1].weapon);
-  if (top < view.h * 0.4) showOff(dt);
+  if (top < view.h * 0.4 && headingTo() === 0 && !leaping()) showOff(dt);
 }
 
 function select(i: number) {
@@ -92,12 +92,15 @@ function showOff(dt: number) {
 
 /** The hall moves on a little with every project, and is darkened behind the words. */
 export const hallCamera = () => 120 + 40 * clamp(1 - topOf(section) / view.h) + position * 34;
-export const hallVeil = () => (inProjects() ? clamp(1 - topOf(section) / (view.h * 0.7)) : 0);
+export const hallVeil = () => (pastOpening() ? clamp(1 - topOf(section) / (view.h * 0.7)) : 0);
 
-export function drawProjectsStage(dt: number, time: number) {
-  const ferns = clamp(topOf(section) / (view.h * 0.4) - 1.5);
-  drawFerns(time, 'tall', ferns);
-  drawDust(dt);
-  drawShiba(dt, { ...hallSpot(), move: 'idle', grounded: true, weapon: PROJECTS[current].weapon });
-  drawFerns(time, 'short', ferns);
+/** The ferns he landed between sink away as the projects come up. */
+export const fernsLeft = () => clamp(topOf(section) / (view.h * 0.4) - 1.5);
+
+export const weaponNow = () => PROJECTS[current].weapon;
+
+/** He leaves with the hall once the last project has gone by. */
+export function projectsSpot(): Spot {
+  const spot = hallSpot();
+  return { ...spot, y: spot.y + Math.min(0, bottomOf(section) - view.h) };
 }

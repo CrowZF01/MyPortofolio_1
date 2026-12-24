@@ -2,6 +2,7 @@ import { load, ready } from '../engine/images';
 import { smooth } from '../engine/maths';
 import { pointer } from '../engine/pointer';
 import { small, view, world, worldCanvas } from '../engine/view';
+import type { Spot } from '../shiba/shiba';
 
 /** The glowing hall behind the projects. It is first seen when the shiba lands in it. */
 
@@ -13,7 +14,7 @@ const LAYERS = [
 ];
 
 /** Where the shiba stands: the middle of the floor. */
-export const hallSpot = () => ({
+export const hallSpot = (): Spot => ({
   x: view.w * 0.5,
   y: view.h * (small() ? 0.975 : 0.93),
   size: small() ? Math.min(54, view.h * 0.064) : Math.min(150, view.h * 0.172),
@@ -43,17 +44,19 @@ const bufferCtx = buffer.getContext('2d')!;
 /**
  * `rise` goes from 0 (still below the window) to 1 (in place). On the way up its top edge is faded.
  * `camera` moves it sideways, and `veil` (0 to 1) darkens it so words can be read on it.
+ * `opacity` lets it melt into the next place.
  */
-export function drawHall(time: number, rise: number, camera: number, veil: number) {
-  if (rise <= 0) return;
+export function drawHall(time: number, rise: number, camera: number, veil: number, opacity: number) {
+  if (rise <= 0 || opacity <= 0) return;
   if (rise >= 1) {
+    world.globalAlpha = opacity;
     paint(world, time, camera);
     if (veil > 0) {
-      world.globalAlpha = veil * 0.34;
+      world.globalAlpha = opacity * veil * 0.34;
       world.fillStyle = '#2A2490';
       world.fillRect(0, 0, view.w, view.h);
-      world.globalAlpha = 1;
     }
+    world.globalAlpha = 1;
     return;
   }
   const { w, h, worldDensity } = view;

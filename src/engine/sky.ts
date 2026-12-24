@@ -18,6 +18,7 @@ const palette = (top: string, middle: string, bottom: string, light: string, x: 
 const SKIES = {
   opening: palette('#3A42C2', '#7B84F2', '#D987DA', '#F1F0FF', 0.62, 0.62, 0.8),
   projects: palette('#3348C4', '#6C86EE', '#A272E0', '#E4EDF9', 0.6, 0.66, 0.7),
+  skills: palette('#3631AA', '#7560DA', '#BF69C9', '#CFC4FF', 0.6, 0.55, 0.5),
 };
 export type Sky = keyof typeof SKIES;
 

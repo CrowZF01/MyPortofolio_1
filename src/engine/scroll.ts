@@ -25,6 +25,9 @@ export function progress(element: HTMLElement) {
 /** Where the section's top edge is, measured from the top of the window. */
 export const topOf = (element: HTMLElement) => sections.get(element)!.top - scroll.y;
 
+/** Where its bottom edge is. */
+export const bottomOf = (element: HTMLElement) => topOf(element) + sections.get(element)!.height;
+
 onResize(measure);
 new ResizeObserver(measure).observe(document.querySelector('main')!);
 

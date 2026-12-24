@@ -1,5 +1,5 @@
 import { drawFerns, drawFog, drawMotes } from '../../engine/air';
-import { addArc, addDust, addSparks, drawDust } from '../../engine/effects';
+import { addDust, drawDust } from '../../engine/effects';
 import { clamp, ease, mix, smooth, still } from '../../engine/maths';
 import { progress, track } from '../../engine/scroll';
 import type { Sky } from '../../engine/sky';
@@ -39,7 +39,7 @@ function cutPage(dt: number) {
   const started = p > 0.025;
   if (started && uncut) {
     uncut = false;
-    if (p < 0.12) attack();
+    if (p < 0.12) attack(0);
     else tear = 9;
   }
   if (p < 0.015 && tear < 3) uncut = true;
@@ -104,13 +104,4 @@ export function drawOpeningStage(dt: number, time: number) {
   if (cave && insideHole) coverWithPage(cave);
   drawFerns(time, 'short', ferns);
   drawMotes(dt, inAir);
-}
-
-/** In this part every click also leaves a cut in the air, from alternating sides. */
-let side = 1;
-export function cutAir(x: number, y: number) {
-  if (still) return;
-  side = -side;
-  addArc(0.3, { x, y, radius: 58, angle: side > 0 ? -0.7 : 1.9 });
-  addSparks(x, y, 12, 260);
 }

@@ -46,7 +46,7 @@ const SK = [
 ];
 const TR = [[[0.5, 0.7621], [0.4976, 0.7378], [0.4929, 0.7154], [0.486, 0.6949], [0.4771, 0.676], [0.4662, 0.6586], [0.4535, 0.6426], [0.4392, 0.6276], [0.4232, 0.6136], [0.4058, 0.6003], [0.3871, 0.5877], [0.3672, 0.5755], [0.3461, 0.5635], [0.3241, 0.5516], [0.3013, 0.5396], [0.2777, 0.5273], [0.2535, 0.5146], [0.2289, 0.5013], [0.2039, 0.4871], [0.1786, 0.4719], [0.1532, 0.4556]], [[0.5, 0.7621], [0.4969, 0.7223], [0.4923, 0.6827], [0.4865, 0.6436], [0.4793, 0.6051], [0.4709, 0.5674], [0.4613, 0.5306], [0.4506, 0.495], [0.4388, 0.4605], [0.426, 0.4276], [0.4123, 0.3962], [0.3976, 0.3665], [0.3821, 0.3388], [0.3658, 0.3132], [0.3488, 0.2898], [0.331, 0.2688], [0.3126, 0.2504], [0.2937, 0.2347], [0.2742, 0.2219], [0.2542, 0.2122], [0.2339, 0.2056]], [[0.5, 0.7621], [0.5004, 0.7135], [0.5015, 0.6669], [0.5033, 0.6222], [0.5055, 0.5794], [0.5081, 0.5383], [0.5109, 0.4989], [0.5138, 0.4612], [0.5168, 0.4249], [0.5196, 0.3902], [0.5222, 0.3569], [0.5244, 0.3248], [0.5261, 0.2941], [0.5273, 0.2645], [0.5277, 0.2361], [0.5272, 0.2087], [0.5258, 0.1822], [0.5233, 0.1567], [0.5196, 0.132], [0.5146, 0.108], [0.5081, 0.0847]], [[0.5, 0.7621], [0.5032, 0.7223], [0.5079, 0.6829], [0.5141, 0.6441], [0.5216, 0.6059], [0.5305, 0.5685], [0.5406, 0.5322], [0.552, 0.4969], [0.5645, 0.4629], [0.5781, 0.4303], [0.5927, 0.3992], [0.6083, 0.3698], [0.6248, 0.3423], [0.6422, 0.3167], [0.6603, 0.2933], [0.6792, 0.2722], [0.6987, 0.2535], [0.7188, 0.2373], [0.7395, 0.2238], [0.7607, 0.2132], [0.7823, 0.2056]], [[0.5, 0.7621], [0.5025, 0.7378], [0.5073, 0.7156], [0.5145, 0.6954], [0.5237, 0.6768], [0.535, 0.6598], [0.5482, 0.6441], [0.5631, 0.6295], [0.5796, 0.6159], [0.5976, 0.603], [0.6169, 0.5907], [0.6375, 0.5788], [0.6591, 0.567], [0.6817, 0.5552], [0.705, 0.5432], [0.7291, 0.5307], [0.7537, 0.5177], [0.7787, 0.5039], [0.804, 0.489], [0.8294, 0.473], [0.8548, 0.4556]]], SKW = SK.map(s => { const i = new Image(); i.src = `img/wd-${s[4]}.webp`; return i; });
 $('#wl').innerHTML = SK.map((s, i) => `<button type="button" class="wn" data-s="${i}" style="left:${TR[i][TR[i].length - 1][0] * 100}%;top:${TR[i][TR[i].length - 1][1] * 100}%;--c:${s[5]}"><b>${s[0]}</b><small>${s[2].join(', ')}</small></button>`).join('');
-$('#wp').innerHTML = SK.map((s, i) => `<div class="sp" data-w="${i}" style="--c:${s[5]}"><h3>${s[0]}</h3><p>${s[1]}</p><div class="tl">${s[2].map(v => `<span>${v}</span>`).join('')}</div><div class="sn">${s[3].map(q => `<button type="button" data-p="${q[0]}"><img src="img/${P[q[0]].img}.webp" alt=""><span><b>${P[q[0]].n}</b>${q[1]}</span></button>`).join('')}</div></div>`).join('');
+$('#wp').innerHTML = SK.map((s, i) => `<div class="sp" data-w="${i}" style="--c:${s[5]}"><h3>${s[0]}</h3><p>${s[1]}</p><div class="tl">${s[2].map(v => `<span>${v}</span>`).join('')}</div><div class="sn">${s[3].map(q => `<button type="button" data-p="${q[0]}"><img src="img/${P[q[0]].img}.webp" alt=""><span><b>${P[q[0]].n}</b>${q[1]}</span></button>`).join('')}</div></div>`).join('') + '<div class="sp" style="--c:#8FE4FF"><h3>Pick a world</h3><p>Click one to light its branch. Click it again to put it out.</p></div>';
 $('#path').innerHTML = [...ROAD].reverse().map(r => `<li><time>${r[0]}</time><div><h3>${r[1]}</h3><p>${r[2]}</p></div></li>`).join('');
 const shot = (s) => s[3] ? `<img src="img/${s[3]}" alt="${s[0]}" loading="lazy">` : '<span class="no"><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M0 60V44l20-18 17 15 13-10 30 21v8z" fill="#7C74E0"/><circle cx="58" cy="16" r="8" fill="#FFB98F"/></svg><em>Photo goes here</em></span>';
 const ALB = [...EV, ...CE], card = (s, i) => `<button type="button" class="po" data-a="${i}"><span class="fr">${shot(s)}</span><b>${s[0]}</b><small>${s[1]}</small></button>`;
@@ -77,9 +77,9 @@ const fx = $('#fx'), g = fx.getContext('2d'), tp = $('#top'), h = tp.getContext(
 let W = 0, H = 0, D = 1;
 const load = (s) => { const i = new Image(); i.src = 'img/' + s; i.decode && i.decode().catch(() => {}); return i; }, ok = (i) => i.complete && i.naturalWidth;
 /* every pose is a sheet of frames: columns, frames, camera centre and width in model units */
-const A = { idle: { c: 4, n: 16, x: .35, z: 1.05, w: 4.4 }, idl8: { c: 4, n: 8, x: .35, z: 1.05, w: 4.4 }, run: { c: 4, n: 12, x: -.25, z: 1.05, w: 4.4 }, slash: { c: 5, n: 10, x: .55, z: 1.12, w: 5.2 }, jump: { c: 4, n: 8, x: -.1, z: 1.05, w: 4.4 }, atk: { c: 4, n: 12, x: .75, z: 1.25, w: 7 }, fall: { c: 4, n: 12, x: .35, z: .75, w: 6.6 }, fly: { c: 4, n: 12, x: .35, z: 1.15, w: 7.2 }, dive: { c: 4, n: 16, x: .35, z: .75, w: 6.6 } };
+const A = { idle: { c: 4, n: 16, x: .35, z: 1.05, w: 4.4 }, idl8: { c: 4, n: 8, x: .35, z: 1.05, w: 4.4 }, run: { c: 4, n: 12, x: -.25, z: 1.05, w: 4.4 }, slash: { c: 5, n: 10, x: .55, z: 1.12, w: 5.2 }, jump: { c: 4, n: 8, x: -.1, z: 1.05, w: 4.4 }, atk: { c: 4, n: 12, x: .75, z: 1.25, w: 7 }, b: { c: 4, n: 12, x: .75, z: 1.3, w: 8 }, c: { c: 4, n: 12, x: .75, z: 1.3, w: 8 }, fall: { c: 4, n: 12, x: .35, z: .75, w: 6.6 }, fly: { c: 4, n: 12, x: .35, z: 1.15, w: 7.2 }, dive: { c: 4, n: 16, x: .35, z: .75, w: 6.6 } };
 const SH = { ears: { idle: load('s-idle.webp'), run: load('s-run.webp'), slash: load('s-slash.webp'), jump: load('s-jump.webp'), fall: load('s-sky.webp'), dive: load('s-dive.webp'), fly: load('s-fly.webp') } };
-const arm = (w) => SH[w] || (SH[w] = { idle: load(`s-${w}-idle.webp`), atk: load(`s-${w}-atk.webp`) });
+const arm = (w) => SH[w] || (SH[w] = { idle: load(`s-${w}-idle.webp`), atk: load(`s-${w}-atk.webp`), b: load(`s-${w}-b.webp`), c: load(`s-${w}-c.webp`) }); SH.ears.b = load('s-ears-b.webp'); SH.ears.c = load('s-ears-c.webp');
 const radial = (s, st) => { const c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'), q = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); st.forEach(([o, v]) => q.addColorStop(o, v)); x.fillStyle = q; x.fillRect(0, 0, s, s); return c; };
 const dotImg = radial(64, [[0, '#fff'], [.18, 'rgba(214,236,255,.9)'], [.45, 'rgba(130,170,255,.26)'], [1, 'rgba(120,150,255,0)']]), warm = radial(64, [[0, '#FFF6DC'], [.2, 'rgba(255,196,120,.85)'], [.5, 'rgba(255,130,80,.22)'], [1, 'rgba(255,120,80,0)']]);
 const puffImg = document.createElement('canvas'); puffImg.width = puffImg.height = 128;
@@ -164,8 +164,10 @@ const spark = (x, y, n, sp, col) => { if (still) return; for (let i = 0; i < n; 
 let flip = 1;
 addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') hit(); }, { passive: true }); addEventListener('click', e => { if (e.pointerType === 'touch') hit(); });
 /* a click anywhere makes the shiba attack on the spot */
-function hit() { if (still || dlg.open || $('#det').hidden === false || X.o < .5 || !['idle', 'run'].includes(Y.m)) return; if (X.sl < 0 || X.sl > .22) { X.sl = 0; showT = 0; } }
-addEventListener('pointerdown', e => { if (still || actWas !== 'hero') return; flip = -flip; arcs.push({ x: e.clientX, y: e.clientY, c: '#7FA8FF', R: 58, a: -.7 + (flip > 0 ? 0 : 2.6), t: 0, d: .3 }); spark(e.clientX, e.clientY, 12, 260); }, { passive: true });
+function hit() { if (still || dlg.open || $('#det').hidden === false || X.o < .5 || !['idle', 'run'].includes(Y.m)) return; if (X.sl < 0 || X.sl > .22) { swing(); showT = 0; } }
+/* every click cuts the air, on the whole page. A finger cuts only with a tap, so swiping stays calm (the opening is the exception) */
+const cut = (e) => { if (still || dlg.open || $('#det').hidden === false) return; flip = -flip; arcs.push({ x: e.clientX, y: e.clientY, c: '#7FA8FF', R: 58, a: -.7 + (flip > 0 ? 0 : 2.6), t: 0, d: .3 }); spark(e.clientX, e.clientY, 12, 260); };
+addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || actWas === 'hero') cut(e); }, { passive: true }); addEventListener('click', e => { if (e.pointerType === 'touch' && actWas !== 'hero') cut(e); });
 
 /* ---------- scenes ---------- */
 const S = {}; for (const k of ['hero', 'room', 'arm', 'road', 'part', 'end']) S[k] = $('#' + k);
@@ -181,7 +183,9 @@ const X = { x: 0, y: 0, u: 100, o: 0, a: 0, f: 0, sl: -1, w: 'ears', cm: 'idle',
 let showT = 0, puffs = [], cam = 0, cur = 0, tNow = 0, born = 0, cutK = 0, armed = true, shake = 0, flash = 0, carry = 0, lastW = 0, lastCam = 0, actWas = '', air = false;
 const grp = {}; const show2 = (id, v) => { grp[id] = +v.toFixed(3); };
 const put = (e, o) => { e.style.opacity = o; e.style.visibility = o > .01 ? 'visible' : 'hidden'; };
-const strike = () => { if (!still) X.sl = 0; };
+const strike = () => { if (!still) { X.sl = 0; X.v = 0; } };
+/* every weapon has three attacks; the next one is never the same as the last */
+const swing = () => { const l = SH[X.w] || SH.ears, o = [0, 1, 2].filter(i => i !== X.v && (!i || ok(l[' bc'[i]]))); X.v = o.length ? o[Math.random() * o.length | 0] : 0; if (!still) X.sl = 0; };
 const puffAt = (x, y, n, sp) => { if (!still) for (let i = 0; i < n; i++) { const a = Math.random() * 6.3; puffs.push({ x, y, vx: Math.cos(a) * sp * Math.random(), vy: Math.sin(a) * sp * .5 * Math.random() - 12, r: 6 + Math.random() * 12, l: .9, d: 1.1 + Math.random() }); } };
 
 /* the cave picture: points on it are fractions of its width and height */
@@ -220,20 +224,22 @@ function perch(rA, rR, rD, rP, arm0) {
   const mid = e0 > .30 && e0 < .80, m = T.far && mid ? (b[1] > a[1] ? 'fall' : 'fly') : 'jump', jt = q < .16 ? q / .16 * .13 : q < .80 ? .16 + e0 * .68 : .97; return { p: [x, y, u], m, jt, air: q >= .16 && q < .80 ? 1 : 0, dir, to: T.to, sq: q < .16 ? 1 - .20 * Math.sin(Math.PI * q / .16) : q < .80 ? 1 + .10 * Math.sin(Math.PI * Math.min(1, e0 * 1.6)) : 0 };
 }
 let dtNow = .016;
-/* the world tree: scroll lights one branch after another, a click goes straight to it */
-const tb = $('#yg'), tcv = $('#tc'), tx = tcv.getContext('2d'), wns = $$('.wn'), wds = $$('.sp'); let lit = [0, 0, 0, 0, 0], big = [0, 0, 0, 0, 0], skAt = -1, skPrev = -1, skSeg = -1, skT = 9, glow = [0, 0, 0, 0, 0], box = null;
-const pickSkill = (i) => { if (i === skAt) { skPrev = -1; } else { skPrev = skAt; skAt = i; skT = 0; } wds.forEach((e, k) => { e.hidden = k !== skAt; }); wns.forEach((e, k) => e.setAttribute('aria-current', k === skAt)); };
+/* the world tree: scroll lights one branch after another, until a click takes over: then every world is a switch of its own */
+const tb = $('#yg'), tcv = $('#tc'), tx = tcv.getContext('2d'), wns = $$('.wn'), wds = $$('.sp'); let lit = [0, 0, 0, 0, 0], big = [0, 0, 0, 0, 0], skOn = [], skMine = false, skSeg = -1, skT = [9, 9, 9, 9, 9], glow = [0, 0, 0, 0, 0], box = null;
+/* skOn holds the lit worlds, the last one lit is the one described on the right */
+const setSkills = (l) => { SK.forEach((_, k) => { if (l.includes(k) !== skOn.includes(k)) skT[k] = 0; }); skOn = l; const at = l.length ? l[l.length - 1] : SK.length; wds.forEach((e, k) => { e.hidden = k !== at; }); wns.forEach((e, k) => { e.setAttribute('aria-pressed', l.includes(k)); e.classList.toggle('at', k === at); }); };
+const pickSkill = (i) => { skMine = true; setSkills(skOn.includes(i) ? skOn.filter(k => k !== i) : [...skOn, i]); };
 const treeBox = () => { const s = tb.offsetWidth; return box = small() ? { x: tb.offsetLeft - s / 2, y: tb.offsetTop, s } : { x: tb.offsetLeft, y: tb.offsetTop - s / 2, s }; };
 const treeAt = (rR) => { const b = box || treeBox(), top = rR.top > 0 ? rR.top : Math.min(0, rR.bottom - H); return [b.x + b.s * .640, top + b.y + b.s * .779, Math.max(38, b.s * .078)]; };
 function drawTree(dt, pr, on) {
-  const b = treeBox(), k = Math.min(D, 1.5), n = Math.round(b.s * k); if (tcv.width !== n) tcv.width = tcv.height = n; const seg = Math.min(4, Math.floor(pr * 5)), s = b.s, c = tx; skT += dt;
-  if (seg !== skSeg) { const first = skSeg < 0; skSeg = seg; if (seg !== skAt) { pickSkill(seg); if (first) skPrev = -1; else if (on && !still && X.sl < 0 && Y.m === 'idle') X.sl = 0; } } const at = skAt, wait = skPrev >= 0 && skT < .38;
+  const b = treeBox(), k = Math.min(D, 1.5), n = Math.round(b.s * k); if (tcv.width !== n) tcv.width = tcv.height = n; const seg = Math.min(4, Math.floor(pr * 5)), s = b.s, c = tx;
+  if (seg !== skSeg) { const first = skSeg < 0; skSeg = seg; if (!skMine) { setSkills(SK.map((_, k) => k).slice(0, seg + 1)); if (!first && on && !still && X.sl < 0 && Y.m === 'idle') swing(); } } const at = skOn.length ? skOn[skOn.length - 1] : -1;
   c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, s, s); c.lineCap = c.lineJoin = 'round';
   TR.forEach((p, i) => {
-    { const go = i === skPrev || (i === at && !wait) ? 1 : i === at ? lit[i] : 0; lit[i] = mix(lit[i], go, still ? 1 : 1 - Math.exp(-dt * (go ? 6.5 : 5))); glow[i] = mix(glow[i], i === at ? 1 : i === skPrev ? .72 : .2, still ? 1 : 1 - Math.exp(-dt * 6)); } big[i] = mix(big[i], i === at && !wait ? 1 : i === skPrev ? .3 : 0, still ? 1 : 1 - Math.exp(-dt * 6)); const L = lit[i], m = p.length - 1, col = SK[i][5], pt = (v) => { const z = cl(v) * m, a = Math.min(m - 1, Math.floor(z)), f = z - a; return [mix(p[a][0], p[a + 1][0], f) * s, mix(p[a][1], p[a + 1][1], f) * s]; };
+    const go = skOn.includes(i) ? 1 : 0; skT[i] += dt; lit[i] = mix(lit[i], go, still ? 1 : 1 - Math.exp(-dt * (go ? 6.5 : 5))); glow[i] = mix(glow[i], go ? i === at ? 1 : .85 : .2, still ? 1 : 1 - Math.exp(-dt * 6)); big[i] = mix(big[i], go ? i === at ? 1 : .6 : 0, still ? 1 : 1 - Math.exp(-dt * 6)); const L = lit[i], m = p.length - 1, col = SK[i][5], pt = (v) => { const z = cl(v) * m, a = Math.min(m - 1, Math.floor(z)), f = z - a; return [mix(p[a][0], p[a + 1][0], f) * s, mix(p[a][1], p[a + 1][1], f) * s]; };
     if (L > .02) { c.save(); c.globalCompositeOperation = 'lighter'; c.shadowColor = col; c.shadowBlur = 18 * k; c.strokeStyle = col; for (const [w, o] of [[s * .010, .35], [s * .0035, .95]]) { c.globalAlpha = o * glow[i]; c.lineWidth = w; c.beginPath(); for (let v = 0; v <= 30; v++) c.lineTo(...pt(.06 + v / 30 * L * .94)); c.stroke(); }
-      if (!still && (i === at || i === skPrev)) for (let q = 0; q < 4; q++) { const w0 = (tNow / 1500 + q / 4) % 1, v = (i === skPrev ? 1 - w0 : w0) * L, [x, y] = pt(.06 + v * .94); c.globalAlpha = glow[i] * Math.sin(Math.PI * v); c.drawImage(dotImg, x - s * .022, y - s * .022, s * .044, s * .044); }
-      if (!still && skPrev >= 0 && ((i === skPrev && skT < .42) || (i === at && skT >= .38 && skT < .86))) { const v = i === skPrev ? 1 - skT / .42 : (skT - .38) / .48, [x, y] = pt(.06 + cl(v) * .94), z = s * .062; c.globalAlpha = 1; for (let q = 0; q < 2; q++) c.drawImage(dotImg, x - z, y - z, z * 2, z * 2); } c.restore(); }
+      if (!still && go) for (let q = 0; q < 4; q++) { const w0 = (tNow / 1500 + q / 4) % 1, v = w0 * L, [x, y] = pt(.06 + v * .94); c.globalAlpha = glow[i] * Math.sin(Math.PI * v); c.drawImage(dotImg, x - s * .022, y - s * .022, s * .044, s * .044); }
+      if (!still && skT[i] < (go ? .48 : .42)) { const v = go ? skT[i] / .48 : 1 - skT[i] / .42, [x, y] = pt(.06 + cl(v) * .94), z = s * .062; c.globalAlpha = 1; for (let q = 0; q < 2; q++) c.drawImage(dotImg, x - z, y - z, z * 2, z * 2); } c.restore(); }
     const [x, y0] = pt(1), y = y0 + Math.sin(tNow / 900 + i * 1.3) * s * .005, B = big[i], R = s * (.052 + .016 * B), w = SKW[i];
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .25 + .55 * B; c.drawImage(dotImg, x - R * 2.6, y - R * 2.6, R * 5.2, R * 5.2); c.restore();
     c.strokeStyle = col; c.lineWidth = 1.6; c.globalAlpha = .35 + .6 * B; const a0 = tNow / 2600 * (i % 2 ? 1 : -1); for (let q = 0; q < 6; q++) { c.beginPath(); c.arc(x, y, R * 1.42, a0 + q * 1.047, a0 + q * 1.047 + .7); c.stroke(); } c.globalAlpha = 1;
@@ -307,7 +313,7 @@ function scene(dt) {
   }
   else if (rE.top > -20) { const k = cl(1 - rA.top / H), out = rA.bottom < H ? rA.bottom - H : 0; dist = 0; dtNow = dt; const s = perch(rA, rR, rD, rP, [flX, flY + out, flU]);
     st.who = s.to === 0 ? 'arm' : s.to === 2 && !trip ? null : 'room'; Y = { x: s.p[0], y: s.p[1], u: s.p[2], o: 1, a: 0, m: s.m, jt: s.jt, sq: s.sq, face: s.dir || 1, hard: true, sh: !s.air };
-    if (!still && inArm && k > .6 && s.to === 0 && !trip) { showT += dt; if (moving && showT > 1.1 && X.sl < 0) { showT = 0; strike(); } else if (showT > 7) { showT = 0; strike(); } } }
+    if (!still && inArm && k > .6 && s.to === 0 && !trip) { showT += dt; if (moving && showT > 1.1 && X.sl < 0) { showT = 0; swing(); } else if (showT > 7) { showT = 0; swing(); } } }
   else Y = { x: X.x, y: H * 3, u: X.u, o: 0, a: 0, m: 'idle', hard: true };
   lastCam = cam; if (Math.abs(sv) > .8 && Y.m === 'run') X.face = sv > 0 ? 1 : -1; if (Y.m === 'idle' || Y.m === 'fall') X.face = 1; if (Y.face) X.face = Y.face;
   const wpn = st.who === 'arm' ? P[near].w : 'ears'; if (inArm) { arm(wpn); if (P[near + 1]) arm(P[near + 1].w); } if (X.w !== wpn) { if (X.o > .5 && !warp && actWas) { puffAt(X.x, X.y - X.u, 12, 130); spark(X.x, X.y - X.u, 12, 230, WC[wpn === 'ears' ? X.w : wpn]); } X.w = wpn; X.mx = 1; }
@@ -365,11 +371,18 @@ function paint(m, f, alpha, u) {
   f = ((Math.floor(f) % s.n) + s.n) % s.n; const fw = im.naturalWidth / s.c, fh = im.naturalHeight / Math.ceil(s.n / s.c), w = s.w * u, hh = w * .75; g.globalAlpha = alpha; g.drawImage(im, (f % s.c) * fw, Math.floor(f / s.c) * fh, fw, fh, -(s.w / 2 - s.x) * u, -(s.z + s.w * .375) * u, w, hh);
 }
 /* every weapon has its own attack: length in seconds, and which effect fires on which frame */
-const ATK = { shard: { t: .62, fx: [[3, 'down'], [7, 'up']] }, coin: { t: .82, fx: [[7, 'slam']] }, key: { t: .72, fx: [[2.5, 'spin'], [5.5, 'spin']] }, scissors: { t: .7, fx: [[4, 'snip'], [8, 'snip']] }, candle: { t: .74, fx: [[2, 'stab'], [5, 'stab'], [8, 'stab']] } };
+const ATK = {
+  ears: [null, { t: .6, fx: [[4, 'up']] }, { t: .56, fx: [[3.6, 'lunge']] }],
+  shard: [{ t: .62, fx: [[3, 'down'], [7, 'up']] }, { t: .8, fx: [[2.5, 'spin'], [7.6, 'down']] }, { t: .8, fx: [[3, 'lunge'], [6.6, 'up']] }],
+  coin: [{ t: .82, fx: [[7, 'slam']] }, { t: .9, fx: [[3, 'spin'], [7.3, 'burst']] }, { t: .85, fx: [[4, 'up'], [4.6, 'rain']] }],
+  key: [{ t: .72, fx: [[2.5, 'spin'], [5.5, 'spin']] }, { t: .85, fx: [[5.7, 'down'], [7, 'slam']] }, { t: .95, fx: [[3, 'lunge'], [7, 'burst']] }],
+  scissors: [{ t: .7, fx: [[4, 'snip'], [8, 'snip']] }, { t: .8, fx: [[6, 'bigsnip']] }, { t: .85, fx: [[2.5, 'spin'], [8, 'snip']] }],
+  candle: [{ t: .74, fx: [[2, 'stab'], [5, 'stab'], [8, 'stab']] }, { t: .85, fx: [[3.8, 'down'], [9, 'lunge']] }, { t: .95, fx: [[3.5, 'up'], [5.5, 'pillar']] }]
+};
 function drawShiba(dt, st) {
   if (X.o < .02 && Y.o > 0) { X.x = Y.x; X.y = Y.y; X.u = Y.u; } const k = Y.hard ? 1 : 1 - Math.exp(-dt * 9); for (const q of ['x', 'y', 'u', 'a']) X[q] = mix(X[q], Y[q], k); X.o = mix(X.o, Y.o, 1 - Math.exp(-dt * 14)); if (X.o < .015) return;
   let m = Y.m, f; X.hop = Math.min(1, X.hop + dt / .42); const u = X.u, hop = Math.sin(Math.PI * X.hop) * u * .55;
-  if (X.sl >= 0) { const o = X.sl; X.sl += dt; const q = X.w === 'ears' ? null : ATK[X.w], T0 = q ? q.t : .52; m = q ? 'atk' : 'slash'; f = q ? Math.min(11.9, X.sl / T0 * 12) : Math.min(9, X.sl < .17 ? X.sl / .17 * 2.6 : 2.6 + (X.sl - .17) / (T0 - .17) * 6.6);
+  if (X.sl >= 0) { const o = X.sl; X.sl += dt; const q = ATK[X.w][X.v || 0], T0 = q ? q.t : .52; m = q ? ['atk', 'b', 'c'][X.v || 0] : 'slash'; f = q ? Math.min(11.9, X.sl / T0 * 12) : Math.min(9, X.sl < .17 ? X.sl / .17 * 2.6 : 2.6 + (X.sl - .17) / (T0 - .17) * 6.6);
     const c = WC[X.w], x = X.x + u * .7, y = X.y - u * 1.05;
     if (!q) { if (o < .18 && X.sl >= .18) { arcs.push({ x, y, R: u * 2, a: -.15, t: 0, d: .34, th: u * .62, c }); spark(X.x + u * 2.1, X.y - u, 16, 380, c); } }
     else for (const [fr, k] of q.fx) { const w = fr / 12 * T0; if (o < w && X.sl >= w) {
@@ -378,6 +391,11 @@ function drawShiba(dt, st) {
       if (k === 'slam') { for (const R of [1.5, 2.6]) arcs.push({ k: 'ring', x: X.x + u * 1.75, y: X.y, R: u * R, t: 0, d: .5, c }); shake = .6; puffAt(X.x + u * 1.75, X.y, 14, 200); spark(X.x + u * 1.75, X.y - 8, 26, 420, c); }
       if (k === 'spin') arcs.push({ k: 'halo', x: X.x, y: X.y - u * 1.0, R: u * 2.5, t: 0, d: .5, c });
       if (k === 'snip') { for (const s of [1, -1]) arcs.push({ k: 'snip', s, x: X.x + u * 1.4, y: X.y - u * .85, R: u * 1.9, t: 0, d: .24, c }); spark(X.x + u * 2.6, X.y - u, 10, 300, c); }
+      if (k === 'lunge') { arcs.push({ k: 'thrust', x: X.x + u * 1.7, y: X.y - u * .58, R: u * 3.5, t: 0, d: .3, c }); spark(X.x + u * 3.9, X.y - u * .55, 18, 420, c); }
+      if (k === 'bigsnip') { for (const s of [1, -1]) arcs.push({ k: 'snip', s: s * 1.7, x: X.x + u * 1.7, y: X.y - u * .85, R: u * 2.9, t: 0, d: .34, c }); spark(X.x + u * 3.6, X.y - u * 1.1, 22, 420, c); }
+      if (k === 'burst') { arcs.push({ k: 'burst', x: X.x + u * 2.9, y: X.y - u * .8, R: u * 1.5, t: 0, d: .42, c }); spark(X.x + u * 2.9, X.y - u * .8, 24, 460, c); }
+      if (k === 'pillar') { arcs.push({ k: 'pillar', x: X.x + u * 1.5, y: X.y, R: u * 3.1, t: 0, d: .55, c }); arcs.push({ k: 'ring', x: X.x + u * 1.5, y: X.y, R: u * 1.4, t: 0, d: .5, c }); puffAt(X.x + u * 1.5, X.y, 8, 130); }
+      if (k === 'rain' || k === 'pillar') for (let i = 0; i < 26 && !still; i++) { const a = -1.57 + (Math.random() - .5) * 1.1, v = 330 + Math.random() * 420; sparks.push({ x: X.x + u * (1.2 + Math.random() * .6), y: X.y - u * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, d: .9 + Math.random() * .7, c: i % 3 ? c : '#fff' }); }
       if (k === 'stab') { arcs.push({ k: 'thrust', x: X.x + u * 1.2, y: X.y - u * .95, R: u * 2.7, t: 0, d: .2, c }); spark(X.x + u * 3.1, X.y - u, 7, 300, c); } } }
     if (X.sl > T0) X.sl = -1; }
   else if (m === 'jump') f = Y.jt * 7.4; else if (m === 'dive') f = Math.min(15, Y.df); else if (m === 'run') { X.f += Math.max(7 * dt, Math.min(.9, Math.abs(dist) / (2.3 * u) * 12)); f = X.f; } else { X.f += dt * (X.w !== 'ears' && m === 'idle' ? 5 : 9); f = X.f; } if (still) f = 0;
@@ -534,6 +552,8 @@ function drawHits(c, dt) {
   for (let i = arcs.length - 1; i >= 0; i--) { const a = arcs[i]; a.t += dt; const k = a.t / a.d; if (k >= 1) { arcs.splice(i, 1); continue; } if (a.k === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = a.c; c.lineWidth = 9 * (1 - k) + 1; c.beginPath(); c.ellipse(a.x, a.y, a.R * (.3 + k), a.R * (.3 + k) * .3, 0, 0, 6.3); c.stroke(); c.globalAlpha = 1; continue; }
     if (a.k === 'halo') { c.save(); c.translate(a.x, a.y); c.scale(1, .3); c.globalAlpha = 1 - k; c.strokeStyle = '#fff'; c.shadowColor = a.c; c.shadowBlur = 30; c.lineWidth = 20 * (1 - k) + 2; c.beginPath(); c.arc(0, 0, a.R, -k * 9, -k * 9 + 3.6); c.stroke(); c.restore(); continue; }
     if (a.k === 'snip') { const e = .55 * (1 - cl(k * 2.2)), l = a.R, w = 13 * (1 - k); c.save(); c.translate(a.x, a.y); c.rotate(-.15 + a.s * e); c.globalAlpha = 1 - sm(.4, 1, k); c.fillStyle = '#fff'; c.shadowColor = a.c; c.shadowBlur = 26; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(l * .6, -w, l, 0); c.quadraticCurveTo(l * .6, w, 0, 0); c.fill(); c.restore(); continue; }
+    if (a.k === 'burst') { c.save(); c.translate(a.x, a.y); c.globalAlpha = 1 - k; c.strokeStyle = '#fff'; c.shadowColor = a.c; c.shadowBlur = 28; c.lineCap = 'round'; c.lineWidth = 12 * (1 - k) + 1; c.beginPath(); c.arc(0, 0, a.R * (.25 + .6 * Math.sqrt(k)), 0, 6.3); c.stroke(); c.strokeStyle = a.c; c.lineWidth = 7 * (1 - k) + 1; c.beginPath(); for (let i = 0; i < 10; i++) { const q = i * .628 + .3, r = a.R * (i % 2 ? 1 : 1.35), p = Math.sqrt(k); c.moveTo(Math.cos(q) * r * p * .75, Math.sin(q) * r * p * .75); c.lineTo(Math.cos(q) * r * (.35 + p * .65), Math.sin(q) * r * (.35 + p * .65)); } c.stroke(); c.restore(); continue; }
+    if (a.k === 'pillar') { const l = a.R * Math.sqrt(cl(k * 2.2)), w = a.R * .2 * (1 - k); c.save(); c.globalAlpha = 1 - sm(.35, 1, k); c.shadowColor = a.c; c.shadowBlur = 34; for (const [z, o] of [[1, a.c], [.5, '#fff']]) { c.fillStyle = o; c.beginPath(); c.moveTo(a.x - w * z, a.y); c.quadraticCurveTo(a.x - w * z * 1.3, a.y - l * .55, a.x, a.y - l * (.75 + .25 * z)); c.quadraticCurveTo(a.x + w * z * 1.3, a.y - l * .55, a.x + w * z, a.y); c.fill(); } c.restore(); continue; }
     if (a.k === 'thrust') { const l = a.R * (.4 + .6 * cl(k * 3)), w = 26 * (1 - k); c.globalAlpha = 1 - sm(.4, 1, k); c.fillStyle = '#fff'; c.shadowColor = a.c; c.shadowBlur = 30; c.beginPath(); c.moveTo(a.x + l * k * .7, a.y); c.quadraticCurveTo(a.x + l * .6, a.y - w, a.x + l, a.y); c.quadraticCurveTo(a.x + l * .6, a.y + w, a.x + l * k * .7, a.y); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1; continue; }
     if (a.f) { c.save(); c.translate(0, a.y * 2); c.scale(1, -1); } crescent(c, a.x, a.y, a.R * (.85 + k * .25), a.a, k, a.th || 24, a.c); if (a.f) c.restore(); }
   for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.l -= dt * p.d; if (p.l <= 0) { sparks.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .95; p.vy = p.vy * .95 + 3; c.globalAlpha = p.l; c.strokeStyle = p.c; c.lineWidth = 2.2 * p.l + .4; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); c.stroke(); } c.globalAlpha = 1;

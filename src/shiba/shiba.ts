@@ -1,16 +1,20 @@
-import { addArc, addDust, addPuff, addSparks, SWORD_BLUE } from '../engine/effects';
+import { addDust, addPuff, addSparks } from '../engine/effects';
 import { coldGlow } from '../engine/images';
 import { ease, mix, still } from '../engine/maths';
 import { scroll } from '../engine/scroll';
 import { stage as c } from '../engine/view';
-import { drawFrame, type Move } from './sheets';
-import { ATTACKS, type Weapon } from './weapons';
+import { drawFrame, type Move, type Picture, readyAttacks } from './sheets';
+import { FIRST_SLASH, type Weapon, WEAPONS } from './weapons';
 
-/** Where the shiba is this frame. `x` and `y` are his feet, `size` is one model unit in pixels. */
-export interface Pose {
+/** A place to stand. `x` and `y` are his feet, `size` is one model unit in pixels. */
+export interface Spot {
   x: number;
   y: number;
   size: number;
+}
+
+/** Where the shiba is this frame, and what he is doing there. */
+export interface Pose extends Spot {
   move: Move;
   /** Lean, in radians. */
   tilt?: number;
@@ -18,36 +22,50 @@ export interface Pose {
   frame?: number;
   /** Standing on something, so he throws a shadow. */
   grounded?: boolean;
+  /** 1 looks right, -1 left. Left out, he looks where he is going. */
+  facing?: number;
+  /** Taller than 1 or shorter, for a moment of a leap. */
+  stretch?: number;
   /** Held instead of his own sword. */
   weapon?: Weapon;
 }
 
-const SLASH = 0.52;
-const SLASH_HITS = 0.18;
-
 let pose: Pose = { x: 0, y: 0, size: 100, move: 'idle' };
+export const shibaPose = () => pose;
 let opacity = 0;
 let facing = 1;
 let clock = 0;
 /** Seconds since the attack began, or -1. */
 let attacking = -1;
-let weapon: Weapon | null = null;
+/** Which of the three attacks it is, or -1 before the first. */
+let style = -1;
+let weapon: Weapon = 'sword';
 let sinceLanding = 9;
 
 // The last movement fades out under the new one, so poses never snap.
-let shown: { move: Move; frame: number } = { move: 'idle', frame: 0 };
+let shown: Picture = { move: 'idle', style: 0, frame: 0 };
 let fading = shown;
 let blend = 1;
 
-export const attack = () => {
+/** Starts one of the three attacks. Without a number any that is not the same as the last. */
+export function attack(which?: number) {
+  if (which === undefined) {
+    const others = readyAttacks(weapon).filter((i) => i !== style);
+    which = others.length ? others[Math.floor(Math.random() * others.length)] : 0;
+  }
+  style = which;
   if (!still) attacking = 0;
+}
+
+export const stopAttack = () => {
+  attacking = -1;
 };
 
 export const isAttacking = () => attacking >= 0;
 export const hasJustAttacked = () => attacking === 0;
 
 /** True from the moment the blade has gone through, and also when there is no slash going on. */
-export const bladeThrough = () => attacking < 0 || attacking > SLASH_HITS;
+export const bladeThrough = () => attacking < 0 || attacking > FIRST_SLASH.hits;
 
 /** Squashes him for a moment, like something soft that has just touched the ground. */
 export const land = () => {
@@ -57,43 +75,39 @@ export const land = () => {
 /** A click anywhere makes him attack on the spot, if he is standing. */
 export function attackOnClick() {
   if (still || opacity < 0.5 || !(pose.move === 'idle' || pose.move === 'run')) return;
-  if (attacking < 0 || attacking > 0.22) attacking = 0;
+  if (attacking < 0 || attacking > 0.22) attack();
 }
 
-/** The wind-up is quick and the follow-through slower. */
+/** In the first slash the wind-up is quick and the follow-through slower. */
 const slashFrame = (t: number) =>
-  Math.min(9, t < 0.17 ? (t / 0.17) * 2.6 : 2.6 + ((t - 0.17) / (SLASH - 0.17)) * 6.6);
+  Math.min(9, t < 0.17 ? (t / 0.17) * 2.6 : 2.6 + ((t - 0.17) / (FIRST_SLASH.length - 0.17)) * 6.6);
 
-function nextFrame(dt: number): { move: Move; frame: number } {
-  const { x, y, size } = pose;
+function nextPicture(dt: number): Picture {
+  const { move, frame, x, y, size } = pose;
   if (attacking >= 0) {
     const before = attacking;
     const now = (attacking += dt);
-    const passed = (moment: number) => before < moment && now >= moment;
-    if (!weapon) {
-      if (passed(SLASH_HITS)) {
-        addArc(0.34, { x: x + size * 0.7, y: y - size * 1.05, radius: size * 2, angle: -0.15, thick: size * 0.62 });
-        addSparks(x + size * 2.1, y - size, 16, 380, SWORD_BLUE);
-      }
-      if (now > SLASH) attacking = -1;
-      return { move: 'slash', frame: slashFrame(now) };
+    const { colour, attacks } = WEAPONS[weapon];
+    const { length, hits } = attacks[style];
+    for (const [twelfth, effect] of hits) {
+      const moment = (twelfth / 12) * length;
+      if (before < moment && now >= moment) effect({ x, y, size, colour });
     }
-    const { colour, length, hits } = ATTACKS[weapon];
-    for (const [frame, effect] of hits) if (passed((frame / 12) * length)) effect({ x, y, size, colour });
     if (now > length) attacking = -1;
-    return { move: 'attack', frame: Math.min(11.9, (now / length) * 12) };
+    const first = weapon === 'sword' && style === 0;
+    return { move: 'attack', style, frame: first ? slashFrame(now) : Math.min(11.9, (now / length) * 12) };
   }
-  if (pose.frame !== undefined) return { move: pose.move, frame: pose.frame };
-  clock += dt * (pose.move === 'run' ? 7 : weapon && pose.move === 'idle' ? 5 : 9);
-  return { move: pose.move, frame: clock };
+  if (frame !== undefined) return { move, style: 0, frame };
+  clock += dt * (move === 'run' ? 7 : weapon !== 'sword' && move === 'idle' ? 5 : 9);
+  return { move, style: 0, frame: clock };
 }
 
 /** One weapon turns into the next in a puff of dust and sparks. */
-function hold(next: Weapon | null) {
+function hold(next: Weapon) {
   if (next === weapon) return;
   if (opacity > 0.5) {
     const middle = pose.y - pose.size;
-    const colour = ATTACKS[(next ?? weapon)!].colour;
+    const { colour } = WEAPONS[next === 'sword' ? weapon : next];
     addDust(pose.x, middle, 12, 130);
     addSparks(pose.x, middle, 12, 230, colour);
   }
@@ -102,16 +116,17 @@ function hold(next: Weapon | null) {
 }
 
 export function drawShiba(dt: number, next: Pose) {
-  hold(next.weapon ?? null);
+  hold(next.weapon ?? 'sword');
   pose = next;
   const { x, y, size } = pose;
   if (pose.move === 'run' && Math.abs(scroll.speed) > 0.8) facing = scroll.speed > 0 ? 1 : -1;
   if (pose.move === 'idle' || pose.move === 'fall') facing = 1;
+  if (pose.facing) facing = pose.facing;
 
   opacity = mix(opacity, 1, ease(dt, 14));
-  const now = nextFrame(dt);
+  const now = nextPicture(dt);
   if (still) now.frame = 0;
-  if (now.move !== shown.move) {
+  if (now.move !== shown.move || now.style !== shown.style) {
     fading = shown;
     blend = 0;
   }
@@ -130,15 +145,16 @@ export function drawShiba(dt: number, next: Pose) {
   c.translate(x, y);
   c.rotate(pose.tilt ?? 0);
   sinceLanding += dt;
-  const tall =
+  const bounce =
     sinceLanding < 0.7 && !still ? 1 - 0.2 * Math.exp(-sinceLanding * 6.5) * Math.cos(sinceLanding * 19) : 1;
+  const tall = (pose.stretch ?? 1) * bounce;
   c.scale(facing * (2 - tall), tall);
   c.globalCompositeOperation = 'lighter';
   c.globalAlpha = 0.3 * opacity;
   c.drawImage(coldGlow, -size * 1.9, -size * 2.9, size * 3.8, size * 3.8);
   c.globalCompositeOperation = 'source-over';
-  if (blend < 1) drawFrame(c, weapon, fading.move, fading.frame, opacity * (1 - blend), size);
-  drawFrame(c, weapon, now.move, now.frame, opacity * Math.min(1, blend * 1.6), size);
+  if (blend < 1) drawFrame(c, weapon, fading, opacity * (1 - blend), size);
+  drawFrame(c, weapon, now, opacity * Math.min(1, blend * 1.6), size);
   c.restore();
   c.globalAlpha = 1;
 

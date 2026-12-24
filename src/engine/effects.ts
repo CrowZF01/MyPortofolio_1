@@ -37,6 +37,33 @@ export function addSparks(x: number, y: number, count: number, speed: number, co
   }
 }
 
+/** Sparks that shoot up like a fountain. */
+export function addFountain(x: number, y: number, wide: number, colour: string) {
+  if (still) return;
+  for (let i = 0; i < 26; i++) {
+    const angle = -1.57 + (Math.random() - 0.5) * 1.1;
+    const v = 330 + Math.random() * 420;
+    sparks.push({
+      x: x + wide * Math.random(),
+      y,
+      vx: Math.cos(angle) * v,
+      vy: Math.sin(angle) * v,
+      life: 1,
+      fade: 0.9 + Math.random() * 0.7,
+      colour: i % 3 ? colour : '#fff',
+    });
+  }
+}
+
+/** Every click leaves a cut in the air, from alternating sides. */
+let side = 1;
+export function cutAir(x: number, y: number) {
+  if (still) return;
+  side = -side;
+  addArc(0.3, { x, y, radius: 58, angle: side > 0 ? -0.7 : 1.9 });
+  addSparks(x, y, 12, 260);
+}
+
 /** A cloud of dust, thrown out from one point. */
 export function addDust(x: number, y: number, count: number, speed: number) {
   if (still) return;
