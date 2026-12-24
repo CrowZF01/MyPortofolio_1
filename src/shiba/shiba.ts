@@ -3,7 +3,7 @@ import { coldGlow } from '../engine/images';
 import { ease, mix, still } from '../engine/maths';
 import { scroll } from '../engine/scroll';
 import { stage as c } from '../engine/view';
-import { drawFrame, type Move, type Picture, readyAttacks } from './sheets';
+import { drawFrame, type Move, readyAttacks, sheetOf, type SheetName } from './sheets';
 import { FIRST_SLASH, type Weapon, WEAPONS } from './weapons';
 
 /** A place to stand. `x` and `y` are his feet, `size` is one model unit in pixels. */
@@ -30,6 +30,9 @@ export interface Pose extends Spot {
   weapon?: Weapon;
 }
 
+/** One frame of one movement. */
+interface Picture { name: SheetName; frame: number }
+
 /** 1 when he is here, 0 while a portal has him. The teleport changes it. */
 export const presence = { size: 1 };
 
@@ -45,10 +48,8 @@ let style = -1;
 let weapon: Weapon = 'sword';
 let sinceLanding = 9;
 
-// The last movement fades out under the new one, so poses never snap.
-let shown: Picture = { move: 'idle', style: 0, frame: 0 };
-let fading = shown;
-let blend = 1;
+/** The last frame that could be drawn. It stays when the next picture is still on its way, so he never disappears. */
+let shown: Picture = { name: 'idle', frame: 0 };
 
 /** Starts one of the three attacks. Without a number any that is not the same as the last. */
 export function attack(which?: number) {
@@ -83,7 +84,10 @@ export function attackOnClick() {
 
 /** In the first slash the wind-up is quick and the follow-through slower. */
 const slashFrame = (t: number) =>
-  Math.min(9, t < 0.17 ? (t / 0.17) * 2.6 : 2.6 + ((t - 0.17) / (FIRST_SLASH.length - 0.17)) * 6.6);
+  Math.min(19, t < 0.17 ? (t / 0.17) * 5.49 : 5.49 + ((t - 0.17) / (FIRST_SLASH.length - 0.17)) * 13.92);
+
+/** How many frames go by in a second, for the movements that follow the clock. */
+const speedOf = (move: Move) => (move === 'run' ? 18 : move !== 'idle' ? 13.5 : weapon === 'sword' ? 9 : 10);
 
 function nextPicture(dt: number): Picture {
   const { move, frame, x, y, size } = pose;
@@ -98,11 +102,15 @@ function nextPicture(dt: number): Picture {
     }
     if (now > length) attacking = -1;
     const first = weapon === 'sword' && style === 0;
-    return { move: 'attack', style, frame: first ? slashFrame(now) : Math.min(11.9, (now / length) * 12) };
+    return {
+      name: sheetOf(weapon, 'attack', style),
+      frame: first ? slashFrame(now) : Math.min(19.9, (now / length) * 20),
+    };
   }
-  if (frame !== undefined) return { move, style: 0, frame };
-  clock += dt * (move === 'run' ? 7 : weapon !== 'sword' && move === 'idle' ? 5 : 9);
-  return { move, style: 0, frame: clock };
+  const name = sheetOf(weapon, move, 0);
+  if (frame !== undefined) return { name, frame };
+  clock += dt * speedOf(move);
+  return { name, frame: clock };
 }
 
 /** One weapon turns into the next in a puff of dust and sparks. */
@@ -115,7 +123,6 @@ function hold(next: Weapon) {
     addSparks(pose.x, middle, 12, 230, colour);
   }
   weapon = next;
-  blend = 1;
 }
 
 export function drawShiba(dt: number, next: Pose) {
@@ -129,19 +136,13 @@ export function drawShiba(dt: number, next: Pose) {
   opacity = mix(opacity, 1, ease(dt, 14));
   const now = nextPicture(dt);
   if (still) now.frame = 0;
-  if (now.move !== shown.move || now.style !== shown.style) {
-    fading = shown;
-    blend = 0;
-  }
-  shown = now;
-  blend = Math.min(1, blend + dt / 0.09);
 
   if (pose.grounded && presence.size > 0.9) {
     c.globalAlpha = 0.4 * opacity;
     c.fillStyle = '#1B1560';
     c.beginPath();
     c.ellipse(x, y, size * 0.7, size * 0.12, 0, 0, 6.3);
-    if (now.move !== 'jump') c.fill();
+    if (now.name !== 'jump') c.fill();
   }
 
   c.save();
@@ -157,11 +158,13 @@ export function drawShiba(dt: number, next: Pose) {
   c.globalAlpha = 0.3 * opacity;
   c.drawImage(coldGlow, -size * 1.9, -size * 2.9, size * 3.8, size * 3.8);
   c.globalCompositeOperation = 'source-over';
-  if (blend < 1) drawFrame(c, weapon, fading, opacity * (1 - blend), size);
-  drawFrame(c, weapon, now, opacity * Math.min(1, blend * 1.6), size);
+  // One shiba, always whole: poses follow each other like the pages of a flip book, nothing melts.
+  c.globalAlpha = opacity;
+  if (drawFrame(c, now.name, now.frame, size)) shown = now;
+  else drawFrame(c, shown.name, shown.frame, size);
   c.restore();
   c.globalAlpha = 1;
 
-  if (now.move === 'run' && !still && scroll.moving && Math.random() < 0.4)
+  if (now.name === 'run' && !still && scroll.moving && Math.random() < 0.4)
     addPuff({ x: x - size * 0.4 * facing, y: y - 4, vx: -50 * facing, vy: -16, size: 5, life: 0.7, fade: 1.4 });
 }

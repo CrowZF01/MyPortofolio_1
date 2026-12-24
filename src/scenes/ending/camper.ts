@@ -1,5 +1,6 @@
 import { load, ready } from '../../engine/images';
 import { type Point, still } from '../../engine/maths';
+import { drawFrame, fetchSheet, type SheetName } from '../../shiba/sheets';
 import { presence } from '../../shiba/shiba';
 import { PAWS } from './paws';
 import type { EndingView } from './view';
@@ -9,30 +10,27 @@ type Act = 'sit' | 'cast' | 'gust' | 'joy' | 'wave';
 
 /** Number of frames, and how many go by in a second. */
 const ACTS: Record<Act, { frames: number; speed: number }> = {
-  sit: { frames: 16, speed: 7.5 },
+  sit: { frames: 24, speed: 11.25 },
   cast: { frames: 16, speed: 14 },
   gust: { frames: 16, speed: 14 },
-  joy: { frames: 12, speed: 13 },
-  wave: { frames: 12, speed: 9 },
+  joy: { frames: 20, speed: 22 },
+  wave: { frames: 20, speed: 15 },
 };
-const picture = (act: Act) => load(`s-camp-${act}`);
 
 export function loadCamper() {
   load('log');
-  (Object.keys(ACTS) as Act[]).forEach(picture);
+  (Object.keys(ACTS) as Act[]).forEach((a) => fetchSheet(`camp-${a}`));
 }
 
 let act: Act = 'sit';
 let time = 0;
 let frame = 0;
-let before: { act: Act; frame: number } | null = null;
-let blend = 1;
+/** The last picture that could be drawn. It stays while the next one is still on its way. */
+let shown: [SheetName, number] = ['camp-sit', 0];
 
 export function perform(next: Act) {
-  before = { act, frame };
   act = next;
   time = 0;
-  blend = 0;
 }
 
 let hearts: { x: number; y: number; speed: number; phase: number; life: number; heart: boolean }[] = [];
@@ -72,7 +70,6 @@ export function drawCamper(v: EndingView) {
   if (ready(log)) c.drawImage(log, b.x, b.y, b.w, b.h);
 
   time += dt;
-  blend = Math.min(1, blend + dt / 0.1);
   let passed = still ? 0 : time * ACTS[act].speed;
   if (act !== 'sit' && passed >= ACTS[act].frames) {
     perform('sit');
@@ -80,14 +77,6 @@ export function drawCamper(v: EndingView) {
   }
   frame = Math.floor(passed) % ACTS[act].frames;
 
-  const show = (which: Act, n: number, opacity: number) => {
-    const image = picture(which);
-    if (!ready(image)) return;
-    const w = image.naturalWidth / 4;
-    const h = w * 0.75;
-    c.globalAlpha = opacity;
-    c.drawImage(image, (n % 4) * w, Math.floor(n / 4) * h, w, h, b.x, b.y, b.w, b.h);
-  };
   if (presence.size > 0.01) {
     c.save();
     if (presence.size !== 1) {
@@ -97,8 +86,9 @@ export function drawCamper(v: EndingView) {
       c.scale(presence.size, presence.size);
       c.translate(-x, -middle);
     }
-    if (blend < 1 && before) show(before.act, before.frame, 1 - blend);
-    show(act, frame, blend < 1 ? Math.min(1, blend * 1.6) : 1);
+    c.translate(b.x + 3.15 * unit, b.y + 3.925 * unit); // the middle of the 3D scene
+    if (drawFrame(c, `camp-${act}`, frame, unit)) shown = [`camp-${act}`, frame];
+    else drawFrame(c, ...shown, unit);
     c.restore();
   }
   c.globalAlpha = 1;

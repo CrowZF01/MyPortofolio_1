@@ -45,6 +45,15 @@ function cloud(light: string, shade: string, seed: number) {
   under.addColorStop(1, shade);
   c.fillStyle = under;
   c.fillRect(0, 0, 420, 200);
+  // Top and underside melt away, so no cloud ends in a straight line.
+  c.globalCompositeOperation = 'destination-in';
+  for (const [solid, clear] of [[130, 196], [46, 0]]) {
+    const fade = c.createLinearGradient(0, solid, 0, clear);
+    fade.addColorStop(0, '#000');
+    fade.addColorStop(1, '#0000');
+    c.fillStyle = fade;
+    c.fillRect(0, 0, 420, 200);
+  }
   return canvas;
 }
 

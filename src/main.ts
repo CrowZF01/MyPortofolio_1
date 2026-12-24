@@ -17,7 +17,7 @@ import { still } from './engine/maths';
 import { updatePointer } from './engine/pointer';
 import { progress, track, updateScroll } from './engine/scroll';
 import { drawSky } from './engine/sky';
-import { front, resize, stage, stageCanvas, view, world } from './engine/view';
+import { front, pace, resize, stage, stageCanvas, view, world } from './engine/view';
 import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
 import { camperInWindow, drawEnding, endingArrived, inEnding } from './scenes/ending/ending';
 import { drawHall } from './scenes/hall';
@@ -36,7 +36,7 @@ import {
 import { drawJellyfish, drawRoadWorld, inRoad, roadArrived, roadSpot, roadWantsShiba } from './scenes/road';
 import { inSkills, skillsArrived, skillsSpot, skillsWantShiba, updateSkills } from './scenes/skills/skills';
 import { drawTeleport, teleportFollows, teleporting } from './scenes/teleport';
-import { arm } from './shiba/sheets';
+import { fetchTheRest } from './shiba/sheets';
 import { attackOnClick, drawShiba, shibaPose } from './shiba/shiba';
 import { headingTo, leaping, resetTravel, travel } from './shiba/travel';
 
@@ -66,6 +66,7 @@ const covered = () => detailsOpen() || albumOpen();
 
 let last = performance.now();
 function frame(now: number) {
+  pace(now - last);
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
   const time = still ? 0 : now;
@@ -165,5 +166,5 @@ Promise.all([document.fonts.load('900 80px Cinzel', 'FELIX'), document.fonts.rea
 setTimeout(startTitle, 2500);
 route();
 requestAnimationFrame(frame);
-// The other two attacks of the sword can wait until the opening is on screen.
-addEventListener('load', () => arm('sword'));
+// Everything the opening does not need can wait until it is on screen.
+addEventListener('load', () => setTimeout(fetchTheRest, 300));

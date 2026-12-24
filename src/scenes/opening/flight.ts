@@ -68,18 +68,18 @@ function leap(p: number, cave: CaveView, size: number): Pose {
     size: now,
   };
   if (p <= LEAP) return { ...pose, move: 'idle', grounded: true };
-  if (scroll.up && t > 0.16) return { ...pose, move: 'fly' };
-  if (t < 0.42) return { ...pose, move: 'jump', frame: (jump < 0.1 ? jump * 1.2 : 0.13 + (t / 0.42) * 0.5) * 7.4 };
-  return { ...pose, move: 'dive', frame: clamp((t - 0.42) / 0.5) * 7 };
+  if (scroll.rising && t > 0.16) return { ...pose, move: 'fly' };
+  if (t < 0.42) return { ...pose, move: 'jump', frame: (jump < 0.1 ? jump * 1.2 : 0.13 + (t / 0.42) * 0.5) * 15.8 };
+  return { ...pose, move: 'dive', frame: clamp((t - 0.42) / 0.5) * 14 };
 }
 
 function fallMove(p: number, down: number): Pick<Pose, 'move' | 'frame'> {
-  if (scroll.up && down < 1) return { move: 'fly' };
+  if (scroll.rising && down < 1) return { move: 'fly' };
   if (down >= 1) {
-    if (p < 0.95) return { move: 'jump', frame: 7.178 };
+    if (p < 0.95) return { move: 'jump', frame: 15.3 };
     return { move: scroll.moving ? 'run' : 'idle' };
   }
-  if (p < 0.4) return { move: 'dive', frame: 7 + clamp((p - 0.35) / 0.05) * 4.4 };
-  if (down > 0.3) return { move: 'dive', frame: Math.min(15, 12 + clamp((down - 0.3) / 0.6) * 3.4) };
+  if (p < 0.4) return { move: 'dive', frame: 14 + clamp((p - 0.35) / 0.05) * 8.8 };
+  if (down > 0.3) return { move: 'dive', frame: Math.min(30, 24 + clamp((down - 0.3) / 0.6) * 6.8) };
   return { move: 'fall' };
 }

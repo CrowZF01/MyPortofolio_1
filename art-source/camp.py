@@ -26,7 +26,7 @@ if __name__=='__main__':
             clear();M=mats();retint(M);P=None
             if job!='log':P=S[job][f];shiba2(M,P,empty(0,0,0,rad(P['th'])))
             if job=='log':
-                bk=mat('lg','#8A5236',.9,fog=N0);en=mat('le_','#E2B07A',.9,fog=N0);rg=mat('rg','#B67F50',.9,fog=N0);sw=empty(1.36,.45,1.80,0,.47);blade(M['sl'],M['go'],M['ru'],M['gp'],M['rb'],sw);sw.rotation_euler=(0,rad(84),0);L=empty(0,.16,.27,rad(-26));cyl(0,0,0,.29,1.75,bk,rot=(0,math.pi/2,0),b=.05,par=L)
+                bk=mat('lg','#8A5236',.9,fog=N0);en=mat('le_','#E2B07A',.9,fog=N0);rg=mat('rg','#B67F50',.9,fog=N0);import weapons;G=dict(globals(),weapons=weapons,M=M);exec(open('katlib.py').read(),G);sw=empty(1.36,.45,1.80,0,.47);G['TASS'][0]=2;G['w_katana'](M,sw);sw.rotation_euler=(0,rad(84),0);L=empty(0,.16,.27,rad(-26));cyl(0,0,0,.29,1.75,bk,rot=(0,math.pi/2,0),b=.05,par=L)
                 for q in(-1,1):cyl(q*.885,0,0,.25,.03,en,rot=(0,math.pi/2,0),b=0,par=L);tor(q*.905,0,0,.15,.014,rg,rot=(0,math.pi/2,0),par=L,seg=28);tor(q*.905,0,0,.07,.012,rg,rot=(0,math.pi/2,0),par=L,seg=20)
             if job!='fly':ortho(-.25,1.75,5.8)
             else:ortho(.35,1.15,7.2)

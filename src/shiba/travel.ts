@@ -100,7 +100,7 @@ function inLeap(dt: number, l: Leap, b: Spot): Pose {
     x: mix(a.x, b.x, air),
     y,
     size: mix(a.size, b.size, smooth(0, 1, air)),
-    ...(flying ? { move: down ? 'fall' : 'fly' } : { move: 'jump', frame: jump * 7.4 }),
+    ...(flying ? { move: down ? 'fall' : 'fly' } : { move: 'jump', frame: jump * 15.8 }),
     grounded: onGround,
     facing: b.x < a.x - 4 ? -1 : 1,
     stretch: stretch(t, air),

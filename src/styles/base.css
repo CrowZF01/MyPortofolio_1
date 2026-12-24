@@ -25,6 +25,25 @@ img {
   min-width: 0;
 }
 
+/* A double click attacks, so it must not paint words and pictures blue. */
+html,
+html * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+::selection {
+  background: transparent;
+}
+
 html {
   background: var(--ink);
   overflow-x: clip;

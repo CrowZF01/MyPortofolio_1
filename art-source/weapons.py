@@ -9,19 +9,40 @@ def grip(W,e,l=1.05,r=.075,col='rb'):
     cyl(-.62,0,0,r,l,W['gp'],rot=(0,math.pi/2,0),par=e)
     for i in range(9):tor(-.2-.1*i,0,0,r+.007,.022,W[col],rot=(0,math.pi/2+.35,0),par=e,seg=20)
 def w_ears(W,par,s=1):e=empty(0,0,0,0,s,par);blade(W['sl'],W['go'],W['ru'],W['gp'],W['rb'],e);return e
+FLOAT=[0.]
+def crys(W,e,x,z,h,w,a,y=0,t=.12):
+    """one crystal: dark side, lit side, bright rim"""
+    ca,sa=math.cos(a),math.sin(a);p=lambda u,v:(x+u*sa+v*ca,z+u*ca-v*sa)
+    for vs,m,tt in(([p(0,-w),p(h*.62,-w*.8),p(h,0),p(0,.05*w)],'red',t),([p(0,0),p(h,0),p(h*.55,w*.85),p(0,w)],'redd',t*.94),([p(h*.12,-w*.52),p(h*.56,-w*.46),p(h*.78,-w*.12),p(h*.2,-w*.2)],'redl',t*1.12)):
+        o=flat(vs,tt,W[m],e);o.location.y+=y
 def w_shard(W,par,s=1):
-    """curved sabre with red crystal splinters: VLR Agent"""
-    e=empty(0,0,0,0,s,par);grip(W,e);top=[];bot=[];n=22
+    """VLR Agent: a dark sabre with a burning edge, out of which red crystal grows; the last pieces float free"""
+    for n,c,k in(('redd','#A3123A',0),('redl','#FFB3B0',0),('hot2','#FF4A5E',3),('blk','#5B1440',0)):
+        if n not in W:W[n]=mat('w'+n,c,.3,em=c if k else None,es=k,fog=N0) if k else mat('w'+n,c,.3,.2,fog=N0)
+    e=empty(0,0,0,0,s,par);R=random.Random(4);n=26;c=lambda t:.72*t**2.1
+    top=[];mid=[];bot=[];rim=[]
     for i in range(n+1):
-        t=i/n;x=.1+4.5*t;c=.62*t*t;w=.23*(1-t**3.2)+.02;top.append((x,c+w*.75));bot.append((x-.05*t,c-w*1.05))
-    flat(top+bot[::-1],.11,W['sl'],e)
-    R=random.Random(4)
-    for i in range(8):
-        t=.10+.10*i;x=.1+4.5*t;z=.62*t*t+.23*(1-t**3.2)*.7;h=.34+.30*R.random();a=.5+.4*R.random();b=.16+.05*R.random()
-        flat([(x-b,z-.05),(x+b*.8,z-.03),(x+a*h*.9+.05,z+h),(x+.02,z+h*.55)],.10,W['red'],e)
-    for sy in(-1,1):tube([(.35+3.3*t,sy*.07,.62*((.25+3.3*t)/4.5)**2) for t in [i/14 for i in range(15)]],.024,W['red'],e,taper=lambda t:1-.7*t)
-    for sz in(-1,1):flat([(-.14,0),(-.2,sz*.3),(-.02,sz*.62),(.16,sz*.34),(.14,0)],.16,W['go'],e)
-    ball(0,0,0,.17,.17,.17,W['red'],par=e);flat([(-1.12,.1),(-1.36,.16),(-1.62,0),(-1.36,-.16),(-1.12,-.1)],.13,W['red'],e);return e
+        t=i/n;x=.1+4.75*t;w=(.46+.14*math.sin(math.pi*t))*(1-t**4)+.015
+        top.append((x,c(t)+w*.62));mid.append((x,c(t)-w*.18));bot.append((x-.04*t,c(t)-w*.72));rim.append((x-.07*t,c(t)-w*.98))
+    flat(top+mid[::-1],.15,W['blk'],e);flat(mid+bot[::-1],.12,W['sl'],e);flat(bot+rim[::-1],.07,W['hot2'],e)
+    # a broken line of fire down the middle of the dark steel
+    for sy in(-1,1):
+        for a,b in((.05,.3),(.34,.55),(.59,.76),(.8,.9)):tube([(.1+4.75*t,sy*.125,c(t)+.10+.03*math.sin(t*60)) for t in[a+(b-a)*i/10 for i in range(11)]],.04,W['redl'],e,taper=lambda q:.45+.55*math.sin(math.pi*min(1,q+.02)))
+    # crystal along the back, tallest past the middle
+    for t,h,a in((.09,.42,.25),(.19,.62,.42),(.30,.5,.3),(.40,.92,.45),(.52,.64,.34),(.62,1.12,.5),(.74,.7,.42),(.85,.56,.62)):crys(W,e,.1+4.75*t,c(t)+.12,h*1.05,.15+.07*h,a,y=.02*(-1)**int(t*100))
+    # pieces that have broken off and hang in the air
+    for i,(x,z,h,a) in enumerate(((2.75,1.52,.3,.4),(3.95,2.0,.4,.7),(4.6,1.65,.3,.9))):
+        d=.07*math.sin(FLOAT[0]*2*math.pi+i*1.9);crys(W,e,x+d*.5,z+d,h,.1+.03*i%.05+.02,a,t=.1)
+    grip(W,e,1.1,.085)
+    # guard: two wings of crystal around a burning eye
+    for sz in(-1,1):
+        flat([(-.16,0),(-.28,sz*.30),(-.14,sz*.56),(.06,sz*.72),(.1,sz*.48),(.24,sz*.32),(.18,0)],.2,W['blk'],e)
+        flat([(-.06,sz*.12),(-.13,sz*.32),(-.02,sz*.56),(.05,sz*.38),(.1,sz*.14)],.24,W['go'],e)
+        crys(W,e,-.06,sz*.5,.36,.11,(.35 if sz>0 else math.pi-.35),t=.16)
+    ball(0,0,0,.2,.2,.2,W['hot2'],par=e);
+    for sy in(-1,1):tor(0,sy*.12,0,.215,.05,W['go'],rot=(math.pi/2,0,0),par=e,seg=26);ball(0,sy*.2,.0,.06,.03,.13,W['blk'],par=e,seg=16)
+    cyl(-1.22,0,0,.12,.14,W['go'],rot=(0,math.pi/2,0),b=.03,par=e);crys(W,e,-1.28,0,.55,.15,-math.pi/2,t=.18)
+    return e
 def w_coin(W,par,s=1):
     """mallet with a coin for a head: FinLix"""
     e=empty(0,0,0,0,s,par);grip(W,e,1.2,.085,'gold');cyl(1.35,0,0,.085,3.4,W['wood'],rot=(0,math.pi/2,0),par=e)

@@ -1,91 +1,96 @@
-import { load, ready } from '../engine/images';
+import { small } from '../engine/view';
+import atlas from './atlas.json';
 import type { Weapon } from './weapons';
 
 /**
- * Every movement is one picture holding a grid of frames.
- * `x`, `z` and `width` say what the camera saw, in units of the 3D model (the shiba is about 2 tall).
+ * Every movement is one picture, a-<name>.webp, with its frames packed together and the empty space cut off.
+ * atlas.json knows where each frame is. It is written by art-source/pack21.py.
  */
-interface Sheet { image: HTMLImageElement; columns: number; frames: number; x: number; z: number; width: number }
+export type SheetName = keyof typeof atlas;
 
-const sheet = (name: string, columns: number, frames: number, x: number, z: number, width: number): Sheet => ({
-  image: load(name),
-  columns,
-  frames,
-  x,
-  z,
-  width,
-});
+interface Measures {
+  /** Width and height of one whole frame in pixels. */
+  size: number[];
+  /** Middle and width of what the camera saw, in units of the 3D model. The shiba is about 2 tall. */
+  camera: number[];
+  /** Per frame: place on the picture, width and height, and where that piece belongs in the whole frame. */
+  frames: number[][];
+}
+const ATLAS: Record<SheetName, Measures> = atlas;
+
+/** Unpacked pictures. Kept as bitmaps, so the browser never has to unpack one in the middle of a movement. */
+const pictures = new Map<SheetName, ImageBitmap | HTMLImageElement>();
+const asked = new Set<SheetName>();
+
+export const has = (name: SheetName) => pictures.has(name);
+
+/** Fetches a movement, unless that has been done. A failed download is tried a few more times. */
+export function fetchSheet(name: SheetName) {
+  if (asked.has(name)) return;
+  asked.add(name);
+  const image = new Image();
+  const url = `${import.meta.env.BASE_URL}img/a-${name}.webp`;
+  const keep = (picture: ImageBitmap | HTMLImageElement) => {
+    pictures.set(name, picture);
+    fetchNext();
+  };
+  let tries = 0;
+  image.onload = () => createImageBitmap(image).then(keep, () => keep(image));
+  image.onerror = () => {
+    if (tries++ < 5) setTimeout(() => (image.src = `${url}?${tries}`), 900 * tries);
+    fetchNext();
+  };
+  image.src = url;
+}
+
+/** What is not needed yet is fetched quietly, two at a time. */
+const waiting: SheetName[] = [];
+function fetchNext() {
+  const name = waiting.find((n) => !asked.has(n));
+  if (name) fetchSheet(name);
+}
 
 /** The movements that look the same whatever he holds. */
-const MOVES = {
-  run: sheet('s-run', 4, 12, -0.25, 1.05, 4.4),
-  jump: sheet('s-jump', 4, 8, -0.1, 1.05, 4.4),
-  dive: sheet('s-dive', 4, 16, 0.35, 0.75, 6.6),
-  fall: sheet('s-sky', 4, 12, 0.35, 0.75, 6.6),
-  fly: sheet('s-fly', 4, 12, 0.35, 1.15, 7.2),
-};
+const MOVES = { run: 'run', jump: 'jump', dive: 'dive', fall: 'sky', fly: 'fly' } as const satisfies Record<string, SheetName>;
 export type Move = keyof typeof MOVES | 'idle' | 'attack';
 
-const idle = sheet('s-idle', 4, 16, 0.35, 1.05, 4.4);
-const slash = sheet('s-slash', 5, 10, 0.55, 1.12, 5.2);
+/** Which picture shows this. `style` says which of the three attacks. The katana's own pictures have their own names. */
+export function sheetOf(weapon: Weapon, move: Move, style: number): SheetName {
+  if (move !== 'idle' && move !== 'attack') return MOVES[move];
+  if (weapon === 'sword') return move === 'idle' ? 'idle' : (['slash', 'ears-b', 'ears-c'] as const)[style];
+  return move === 'idle' ? `${weapon}-idle` : (`${weapon}-${(['atk', 'b', 'c'] as const)[style]}` as const);
+}
 
-const armed = new Map<Weapon, { idle: Sheet; attacks: Sheet[] }>();
-
-/** Fetches the pictures of him with a weapon, the first time it is asked for. */
+/** Fetches everything he does with one weapon. */
 export function arm(weapon: Weapon) {
-  const known = armed.get(weapon);
-  if (known) return known;
-  const own = weapon === 'sword';
-  const sheets = {
-    idle: own ? idle : sheet(`s-${weapon}-idle`, 4, 8, 0.35, 1.05, 4.4),
-    attacks: [
-      own ? slash : sheet(`s-${weapon}-atk`, 4, 12, 0.75, 1.25, 7),
-      sheet(`s-${own ? 'ears' : weapon}-b`, 4, 12, 0.75, 1.3, 8),
-      sheet(`s-${own ? 'ears' : weapon}-c`, 4, 12, 0.75, 1.3, 8),
-    ],
-  };
-  armed.set(weapon, sheets);
-  return sheets;
+  fetchSheet(sheetOf(weapon, 'idle', 0));
+  for (const style of [0, 1, 2]) fetchSheet(sheetOf(weapon, 'attack', style));
 }
 
 /** Which of the three attacks can be shown already. The first always counts. */
-export const readyAttacks = (weapon: Weapon) => [0, 1, 2].filter((i) => !i || ready(arm(weapon).attacks[i].image));
+export const readyAttacks = (weapon: Weapon) => [0, 1, 2].filter((i) => !i || has(sheetOf(weapon, 'attack', i)));
 
-/** Until the pictures with a weapon are here, he stands with his own sword. */
-function pick(weapon: Weapon, move: Move, style: number) {
-  if (move !== 'idle' && move !== 'attack') return MOVES[move];
-  if (weapon === 'sword' && move === 'idle') return idle;
-  if (weapon === 'sword' && !style) return slash;
-  const s = move === 'idle' ? arm(weapon).idle : arm(weapon).attacks[style];
-  return ready(s.image) ? s : idle;
+for (const name of ['idle', 'slash', 'jump', 'dive', 'sky', 'fly', 'run'] as const) fetchSheet(name);
+
+/** Once the opening is on screen the rest can come. A phone waits until each part is near, to save data and memory. */
+export function fetchTheRest() {
+  arm('sword');
+  if (small()) return;
+  for (const weapon of ['shard', 'coin', 'key', 'scissors', 'candle'] as const)
+    waiting.push(sheetOf(weapon, 'idle', 0), ...[0, 1, 2].map((i) => sheetOf(weapon, 'attack', i)));
+  waiting.push('camp-sit', 'camp-wave', 'camp-joy', 'camp-cast', 'camp-gust');
+  fetchNext();
+  fetchNext();
 }
 
-/** One frame of one movement. `style` says which of the three attacks. */
-export interface Picture { move: Move; style: number; frame: number }
-
-/** Draws one frame with the shiba's feet at (0, 0). `size` is one model unit in pixels. */
-export function drawFrame(
-  c: CanvasRenderingContext2D,
-  weapon: Weapon,
-  { move, style, frame }: Picture,
-  opacity: number,
-  size: number,
-) {
-  const s = pick(weapon, move, style);
-  if (!ready(s.image)) return;
-  const n = ((Math.floor(frame) % s.frames) + s.frames) % s.frames;
-  const w = s.image.naturalWidth / s.columns;
-  const h = s.image.naturalHeight / Math.ceil(s.frames / s.columns);
-  c.globalAlpha = opacity;
-  c.drawImage(
-    s.image,
-    (n % s.columns) * w,
-    Math.floor(n / s.columns) * h,
-    w,
-    h,
-    -(s.width / 2 - s.x) * size,
-    -(s.z + s.width * 0.375) * size,
-    s.width * size,
-    s.width * size * 0.75,
-  );
+/** Draws one frame with his feet at (0, 0). `unit` is one model unit in pixels. False when the picture is not here yet. */
+export function drawFrame(c: CanvasRenderingContext2D, name: SheetName, frame: number, unit: number) {
+  const picture = pictures.get(name);
+  if (!picture) return false;
+  const { size, camera: [x, z, width], frames } = ATLAS[name];
+  const n = frames.length;
+  const [sx, sy, w, h, left, top] = frames[((Math.floor(frame) % n) + n) % n];
+  const k = (width * unit) / size[0];
+  c.drawImage(picture, sx, sy, w, h, left * k - (width / 2 - x) * unit, top * k - (z + width * 0.375) * unit, w * k, h * k);
+  return true;
 }

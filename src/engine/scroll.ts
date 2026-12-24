@@ -5,8 +5,9 @@ import { onResize, view } from './view';
  * Everything follows an eased copy of the scroll position, so one notch of the wheel never jerks the picture.
  * `speed` is in pixels per frame, `moving` stays true a little after the last notch,
  * `up` is the last direction, and `flow` is that direction as a number that turns slowly from 1 to -1.
+ * `rising` follows `flow`: a small shake of the wheel does not turn it.
  */
-export const scroll = { y: scrollY, speed: 0, moving: false, up: false, flow: 1 };
+export const scroll = { y: scrollY, speed: 0, moving: false, up: false, flow: 1, rising: false };
 
 const sections = new Map<HTMLElement, { top: number; height: number }>();
 const measure = () => sections.forEach((s, e) => Object.assign(s, { top: e.offsetTop, height: e.offsetHeight }));
@@ -42,6 +43,8 @@ export function updateScroll(dt: number) {
   if (scroll.speed < -1.2) scroll.up = true;
   else if (scroll.speed > 1.2) scroll.up = false;
   scroll.flow = mix(scroll.flow, scroll.up ? -1 : 1, ease(dt, 5));
+  if (scroll.flow < -0.3) scroll.rising = true;
+  else if (scroll.flow > 0.3) scroll.rising = false;
 
   calm = mix(calm, Math.abs(scroll.speed), 0.25);
   if (calm > 1.1) scroll.moving = true;

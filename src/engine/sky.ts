@@ -120,13 +120,23 @@ onResize(() => {
   skyCanvas.width = view.w * k;
   skyCanvas.height = view.h * k;
   gl.viewport(0, 0, skyCanvas.width, skyCanvas.height);
+  due = false; // the canvas is empty now
 });
+
+/** The sky moves slowly, so every other frame is enough. */
+let due = false;
 
 const now = SKIES.opening.slice();
 let time = 0;
 
 /** Paints the sky, moving from the opening's colours to each given sky by its weight (0 to 1). */
 export function drawSky(dt: number, towards: [Sky, number][]) {
+  due = !due;
+  if (due) paintSky(dt * 2, towards);
+  else if (Math.abs(scroll.speed) > 12) paintSky(0, towards);
+}
+
+function paintSky(dt: number, towards: [Sky, number][]) {
   const target = SKIES.opening.slice();
   for (const [name, weight] of towards)
     if (weight > 0) target.forEach((v, i) => (target[i] = mix(v, SKIES[name][i], weight)));

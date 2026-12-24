@@ -31,7 +31,7 @@ def shiba2(M,P,par):
         cyl(0,0,-.13,.095,.3,M['ct'],b=.03,par=L);ball(0,-.055,-.33,.115,.17,.09,M['cr'],par=L)
         for d in(-.045,.045):ball(d,-.2,-.33,.03,.04,.05,M['cr'],par=L,seg=16)
     ball(0,.02,.62,.27,.25,.33,M['ct'],par=R);ball(0,-.13,.66,.18,.15,.25,M['cr'],par=R)
-    tail(M,R,g('wag'))
+    if g("tail"):tail(M,R,g("wag"))
     # cloak with leaf shaped hem
     n=90;rows=9;vs=[];fs=[];sh=g('shear');fl=g('flare');ph=g('ph')
     for j in range(rows):

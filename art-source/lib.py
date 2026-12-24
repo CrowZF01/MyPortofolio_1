@@ -1,7 +1,7 @@
 import bpy,math,random,sys
 from mathutils import Vector,noise
 C=bpy.context
-A='book/'
+A='/tmp/claude-0/s/253504225046/scratchpad/porto/a/'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 def lin(h):
