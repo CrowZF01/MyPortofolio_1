@@ -26,14 +26,14 @@ def hilt(M,e):
     P_={0:((-1.5,0,-.05),(-1.62,.02,-.3),(-1.55,-.02,-.62),(-1.55,-.02,-.74)),1:((-1.5,0,.05),(-1.62,.02,.3),(-1.5,-.02,.62),(-1.48,-.02,.74)),2:((-1.52,0,.02),(-1.6,0,.24),(-1.2,0,.34),(-1.02,0,.35))}[TASS[0]]
     tube(P_[:3],.035,M['rb'],e);o=ball(*P_[3],*((.07,.07,.13) if TASS[0]<2 else (.13,.07,.07)),M['rb'],par=e,seg=16)
 PI=math.pi
-def saya(M,R,out=None,s=.47):
+def saya(M,R,out=None,s=.47,move=None):
     """scabbard on the hip; out=None: empty, 0: sword home, up to 1: blade drawn that far"""
-    S=empty(.31,-.22,.68,par=R);S.rotation_euler=(rad(17),0,rad(94));S.scale=(s,)*3   # local +x runs backwards and down
+    import fit;m=move or (0,)*5;o,r_=fit.SAYA['o'],fit.SAYA['r'];S=empty(o[0]+m[0],o[1]+m[1],o[2]+m[2],par=R);S.rotation_euler=(r_[0]+m[3],r_[1],r_[2]+m[4]);S.scale=(s,)*3   # local +x runs backwards and down
     q=empty(0,0,0,par=S);q.rotation_euler=(0,0,0)
     f=lambda t:-curve(t)
     tube([(.05+5.0*t,0,-curve(t)) for t in[i/24 for i in range(25)]],.2,M['ck2'],q,taper=lambda t:1-.22*t)
     for x,m in((.12,'go'),(.34,'ru'),(1.15,'rb'),(1.3,'rb'),(5.0,'go')):t=(x-.05)/5;tor(x,0,-curve(t),.2*(1-.22*t),.05,M[m],rot=(0,PI/2,0),par=q,seg=26)
-    tube([(1.2,.05,-.15),(1.35,.1,-.6),(1.7,.1,-.75),(1.95,.05,-.45)],.045,M['rb'],q)
+    tube([(1.18,-.19,.02),(1.3,-.24,-.16),(1.55,-.25,-.26),(1.8,-.22,-.16)],.045,M['rb'],q)
     if out is not None:
         K=empty(-3.2*out,0,0,par=q);K.rotation_euler=(PI,0,0)
         TASS[0]=1

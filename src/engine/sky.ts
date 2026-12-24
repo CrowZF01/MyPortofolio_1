@@ -153,6 +153,7 @@ function paintSky(dt: number, towards: [Sky, number][], hidden: boolean) {
     return;
   }
   if (!still) time += dt;
+  skyCanvas.style.visibility = hidden ? 'hidden' : '';
   if (hidden) return;
   gl.uniform2f(at.size, skyCanvas.width, skyCanvas.height);
   gl.uniform2f(at.mouse, butterfly.x / view.w, 1 - butterfly.y / view.h);

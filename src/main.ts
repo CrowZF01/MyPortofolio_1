@@ -11,12 +11,12 @@ import './styles/album.css';
 import './styles/ending.css';
 import './links';
 import { drawButterfly, hint } from './engine/butterfly';
-import { cutAir, drawDust, drawHits } from './engine/effects';
+import { cutAir, drawDust, drawHits, hitting } from './engine/effects';
 import { still } from './engine/maths';
 import { updatePointer } from './engine/pointer';
 import { progress, track, updateScroll } from './engine/scroll';
 import { drawSky } from './engine/sky';
-import { front, pace, resize, stage, stageCanvas, view, world } from './engine/view';
+import { front, frontCanvas, pace, resize, small, stage, stageCanvas, view, world } from './engine/view';
 import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
 import { camperInWindow, drawEnding, endingArrived, endingReady, inEnding } from './scenes/ending/ending';
 import {
@@ -83,7 +83,10 @@ function placeNow(): Place {
 const covered = () => detailsOpen() || albumOpen();
 
 let last = performance.now();
+let frontEmpty = false;
 function frame(now: number) {
+  // A phone with a screen of 120 pictures a second gets half of them: just as smooth to the eye, and the phone stays cool.
+  if (small() && now - last < 10) return void requestAnimationFrame(frame);
   pace(now - last);
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
@@ -93,7 +96,10 @@ function frame(now: number) {
   updatePointer(dt);
   if (!detailsOpen()) drawPage(dt, time);
 
-  front.clearRect(0, 0, view.w, view.h);
+  // A phone has no butterfly, so the front layer is mostly empty there. Then it is not shown at all.
+  const empty = small() && !hitting() && !teleporting();
+  if (!empty || !frontEmpty) front.clearRect(0, 0, view.w, view.h);
+  if (empty !== frontEmpty) frontCanvas.style.display = (frontEmpty = empty) ? 'none' : '';
   drawHits(dt);
   drawTeleport(time);
   drawButterfly(time);

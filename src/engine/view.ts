@@ -18,7 +18,9 @@ const QUALITY = [
   [1, 1],
   [0.8, 0.75],
 ];
-let step = 0;
+/** A simple phone starts one step lower, so it does not have to stutter first. */
+const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
+let step = innerWidth <= 820 && (memory <= 3 || navigator.hardwareConcurrency <= 4) ? 1 : 0;
 let slow = 0;
 
 export const small = () => view.w <= 820;
@@ -48,7 +50,7 @@ export function resize() {
 export function pace(milliseconds: number) {
   if (document.hidden || milliseconds > 200) return;
   slow = Math.max(0, slow + (milliseconds > 21 ? 1 : -1.5));
-  if (slow <= 40 || step === QUALITY.length - 1 || performance.now() < 5000) return;
+  if (slow <= 40 || step === QUALITY.length - 1 || performance.now() < 3500) return;
   step++;
   slow = 0;
   resize();

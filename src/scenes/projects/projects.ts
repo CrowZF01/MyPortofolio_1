@@ -108,13 +108,15 @@ function layOut() {
   if (p === laidOut) return;
   laidOut = p;
   niches.forEach((e, i) => {
-    e.hidden = p.phone || i >= p.niches;
-    e.style.left = `${p.left + p.gap * i}px`;
+    e.hidden = p.phone || i >= p.niches.length;
+    if (e.hidden) return;
+    const [x, base] = p.niches[i];
+    e.style.left = `${x - p.gap / 2}px`;
     e.style.width = `${p.gap}px`;
-    e.style.top = `${p.base - p.rack * 4.25}px`;
-    e.style.height = `${p.rack * 4.25 + 34}px`;
+    e.style.top = `${base - p.rack * 4.25}px`;
+    e.style.height = `${p.rack * 4.25}px`;
   });
-  if (floor.x) floor.x = p.at[wanted];
+  if (floor.x) floor.x = p.hooks[wanted][0];
 }
 
 /** How far the hall has moved sideways. It follows him a little, and slowly. */

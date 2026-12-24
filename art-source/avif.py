@@ -7,12 +7,13 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 IMG=os.environ.get('IMG','../public/img')+'/'
 # how large the copy for a phone is, by the first letters of the name; the rest is 0.7
+R6=os.environ.get('OUT','r6')
 SMALL={'a-':.66,'x-':.6,'wd-':.6,'p-':.6,'d-':.6}
 def frames(name):
-    """The shiba straight from the renders in r6, when they are there: better than from the .webp."""
+    """The shiba straight from the renders in r6 (or OUT), when they are there: better than from the .webp."""
     import json
     at=json.load(open('../src/shiba/atlas.json')) if os.path.exists('../src/shiba/atlas.json') else json.load(open('../site/src/shiba/atlas.json'))
-    F=at[name]['frames'];fs=[f'r6/{name}_{i:02d}.png' for i in range(len(F))]
+    F=at[name]['frames'];fs=[f'{R6}/{name}_{i:02d}.png' for i in range(len(F))]
     if not all(map(os.path.exists,fs)):return None
     S=Image.new('RGBA',(max(f[0]+f[2] for f in F)+2,max(f[1]+f[3] for f in F)+2))
     for p,f in zip(fs,F):S.paste(Image.open(p).convert('RGBA').crop((f[4],f[5],f[4]+f[2],f[5]+f[3])),(f[0],f[1]))

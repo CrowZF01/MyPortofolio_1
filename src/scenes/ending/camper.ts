@@ -53,7 +53,7 @@ function box({ dog: { x, y, unit } }: EndingView) {
 }
 
 /** Where his front paw is when he holds both out for a spell, as fractions of that frame. */
-const PAW: Record<Element, Point> = { fire: [0.347, 0.652], wind: [0.342, 0.633] };
+const PAW: Record<Element, Point> = { fire: [0.347, 0.652], wind: [0.351, 0.605] };
 export function paws(v: EndingView, spell: Element): Point {
   const b = box(v);
   return [b.x + PAW[spell][0] * b.w, b.y + PAW[spell][1] * b.h];

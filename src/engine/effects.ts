@@ -125,6 +125,9 @@ export function crescent(
   c.globalAlpha = 1;
 }
 
+/** Whether there is anything to draw on the front layer. */
+export const hitting = () => flashes.length + sparks.length > 0;
+
 /** Flashes and sparks go on the front layer, above the text and the menu. */
 export function drawHits(dt: number) {
   const c = front;

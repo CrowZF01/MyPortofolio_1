@@ -58,9 +58,10 @@ interface Job {
 
 /** One step of his work. Asked for another weapon he drops everything and goes. */
 export function work(dt: number, { wanted, spot, last, shown, show }: Job): Pose {
-  const { at, unit } = workshop();
-  const goal = at[wanted];
-  const height = unit * (small() ? 0.35 : 0.95);
+  const { hooks, unit } = workshop();
+  const [goal, hook] = hooks[wanted];
+  // High enough to reach it: he leaps higher for the upper row.
+  const height = small() ? unit * 0.35 : Math.max(unit * 0.95, spot.y - unit * 2.1 - hook);
   floor.x ||= spot.x;
   const pose = (move: Pose['move'], lift = 0, more: Partial<Pose> = {}): Pose => ({
     x: floor.x,
@@ -75,7 +76,9 @@ export function work(dt: number, { wanted, spot, last, shown, show }: Job): Pose
 
   if (still) {
     floor.x = goal;
-    held = wanted;
+    const { weapon } = PROJECTS[wanted];
+    held = armed(weapon) ? wanted : -1; // until its pictures are here he has his own sword
+    if (held < 0) arm(weapon);
     show(wanted);
     return pose('idle');
   }
@@ -150,8 +153,8 @@ export function drawFlying(dt: number, shift: number) {
   if (!flying) return;
   const f = flying;
   const p = workshop();
-  const x = p.at[f.i];
-  const y = p.base - p.grip + shift;
+  const x = p.hooks[f.i][0];
+  const y = p.hooks[f.i][1] + shift;
   f.time += dt / 0.4;
   if (f.time >= 1) {
     flying = null;

@@ -36,7 +36,27 @@ export function drawSmallFlames(c: CanvasRenderingContext2D, x: number, y: numbe
     }
 }
 
-export function drawFlames(c: CanvasRenderingContext2D, { x, y, size, time: t, blur, wind = 0 }: Fire) {
+/** The light around a fire is soft anyway, so it is blurred on this small canvas: a tenth of the work, the same look. */
+const halo = document.createElement('canvas');
+const haloCtx = halo.getContext('2d')!;
+const HALO = 0.3;
+
+export function drawFlames(c: CanvasRenderingContext2D, fire: Fire) {
+  const { x, y, size, blur } = fire;
+  const left = x - size * 3;
+  const top = y - size * 4;
+  const w = size * 6;
+  const h = size * 5.2;
+  const k = HALO * c.getTransform().a;
+  halo.width = Math.ceil(w * k);
+  halo.height = Math.ceil(h * k);
+  haloCtx.setTransform(k, 0, 0, k, -left * k, -top * k);
+  tongues(haloCtx, { ...fire, blur: blur * HALO });
+  c.drawImage(halo, left, top, halo.width / k, halo.height / k);
+  tongues(c, { ...fire, blur: 0 });
+}
+
+function tongues(c: CanvasRenderingContext2D, { x, y, size, time: t, blur, wind = 0 }: Fire) {
   for (const [heat, colour] of HEATS)
     for (const side of [-1, 1, 0]) {
       const flicker = 1 + 0.16 * Math.sin(t * 8.3 + side * 2.1 + heat * 3) + 0.07 * Math.sin(t * 17 + side);
