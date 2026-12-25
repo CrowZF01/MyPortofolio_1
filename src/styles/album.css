@@ -328,6 +328,56 @@
   margin-left: auto;
 }
 
+.pile {
+  display: none;
+}
+
+/* A wide window: the shiba on the left, the album large on the right. */
+@media (min-width: 1101px) {
+  #part {
+    --head: calc(5vh + 92px);
+    --page: min(max(390px, 100vh - 92px - 28px - 84px), 760px, (100vw - 2 * var(--gut) - 21vw - 28px) / 2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2vw;
+  }
+
+  .alb,
+  .turn {
+    grid-column: 2;
+    margin-inline: 0;
+  }
+
+  .pile {
+    display: grid;
+    justify-items: center;
+    align-self: end;
+    justify-self: center;
+    width: 100%;
+    max-width: 270px;
+  }
+
+  .pile i {
+    width: 80%;
+    height: clamp(26px, 4.4vh, 40px);
+    background: linear-gradient(#0000 22%, #B9935F 22% 25%, #F6E6C6 25% 48%, #DDBE8E 48% 51%, #F6E6C6 51% 75%, #B9935F 75% 78%, #0000 78%) 100% 0/calc(100% - 14px) 100% no-repeat, #5B2C6E;
+    border-right: 5px solid #5B2C6E00;
+  }
+
+  .pile i:nth-child(2) {
+    width: 92%;
+    translate: 3% 0;
+    background-color: #C9566E;
+  }
+
+  .pile i:nth-child(3) {
+    width: 100%;
+    translate: -2% 0;
+    background-color: #2F63B8;
+    box-shadow: 0 18px 34px rgba(30, 16, 80, .5);
+  }
+}
+
 @media (max-width: 820px) {
   #part {
     --head: 210px;

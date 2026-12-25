@@ -230,13 +230,28 @@ export const inAlbum = () => topOf(section) <= view.h * 0.45;
 /** How much the forest has taken over, 0 to 1. */
 export const albumArrived = () => smooth(view.h * 0.9, view.h * 0.15, topOf(section));
 
-export const albumWantsShiba = () => topOf(section) < view.h * (headingTo() >= 3 ? 0.54 : 0.48);
+/** In a wide window he stands on a pile of books beside the album, else on top of it. */
+const pile = section.querySelector<HTMLElement>('.pile')!;
+const beside = matchMedia('(min-width: 1101px)');
+/** Where that is in this part. Measured when the size changes, not in every frame. */
+let perch = { x: 0, y: 0 };
+new ResizeObserver(() => {
+  perch = beside.matches
+    ? { x: pile.offsetLeft + pile.offsetWidth * 0.46, y: pile.offsetTop + 6 }
+    : { x: view.w * (small() ? 0.5 : 0.41), y: book.offsetTop + 5 };
+}).observe(section);
 
-/** On the edge of the book, near its spine. */
+export const albumWantsShiba = () =>
+  topOf(section) < view.h * ((beside.matches ? 0.24 : 0.48) + (headingTo() >= 3 ? 0.06 : 0));
+
 export const albumSpot = (): Spot => ({
-  x: view.w * (small() ? 0.5 : 0.41),
-  y: topOf(section) + book.offsetTop + 5,
-  size: small() ? 56 : Math.min(112, view.h * 0.118),
+  x: perch.x,
+  y: topOf(section) + perch.y,
+  size: beside.matches
+    ? Math.min(150, view.h * 0.165, view.w * 0.088)
+    : small()
+      ? 56
+      : Math.min(112, view.h * 0.118),
 });
 
 let bough: HTMLImageElement | undefined;

@@ -56,20 +56,32 @@ for i in range(46):
     a=rr.uniform(.25,math.pi-.25);y=rr.uniform(1.5,4.8);R=2.8+(4.3-y)*.39;frond((R*1.06*math.cos(a),y-.4,CZ+R*math.sin(a)),rr.uniform(.4,1.5),gA if i%2 else gB,i)
 # things from the story: a closed book, the blade, the fire ring
 le=mat('le','#6B3480',.6,bump=9,fog=N0);go=mat('go','#E0A95A',.35,.85,fog=N0);pg=mat('pg','#F0DDB8',.9,fog=N0)
-bk=empty(-2.55,-1.5,.02,rad(18),1);box(0,0,.05,1.75,1.25,.08,le,.03,par=bk);box(.03,0,.21,1.62,1.14,.24,pg,.02,par=bk);box(0,0,.37,1.75,1.25,.08,le,.03,par=bk);box(-.86,0,.21,.08,1.25,.36,le,.03,par=bk)
-for sx in(-1,1):
-    for sy in(-1,1):box(sx*.74,sy*.49,.375,.28,.28,.10,go,.02,par=bk)
-tor(0,0,.42,.22,.03,go,par=bk)
+# the book stands open and leans on a rock: one page looks at us and holds the photo, the other one is turned aside
+ink=mat('ink','#7A5C86',.9,fog=N0)
+BW,BH=1.55,2.12;bk=empty(-2.98,-1.05,.05,1);bk.rotation_euler=(rad(-8),0,rad(5));bk.scale=(1,1,1)
+def half(par,s):
+    box(s*(BW/2+.05),.10,BH/2,BW+.14,.07,BH+.14,le,.03,par=par);box(s*(BW/2+.03),.0,BH/2,BW,.15,BH,pg,.02,par=par)
+    for z in(.06,BH-.06):box(s*(BW+.02),.095,z,.30,.10,.26,go,.02,par=par)
+half(bk,1);lb=empty(0,0,0,par=bk);lb.rotation_euler=(0,0,rad(62));half(lb,-1);cyl(0,.09,BH/2,.10,BH+.14,le,b=0,v=20,par=bk)
+for i in range(9):
+    if i!=4:box(-(BW/2+.04)+(.09 if i in(3,8) else 0),-.077,BH-.34-i*.18,BW*.70-(.18*2 if i in(3,8) else 0),.004,.026,ink,.0,par=lb)
+rock(-1.95,.05,.45,.72,.55,.75,B[1],seed=404,amp=.32,sub=4)
 M=mats();e=empty(4.05,-.6,1.55,0,.58);blade(M['sl'],M['go'],M['ru'],M['gp'],M['rb'],e);e.rotation_euler=(rad(6),rad(82),rad(16))
 FX,FY=-.35,-1.7;wd=mat('wd','#7A4630',.9,bump=12,fog=N0)
 for i in range(7):a=i*2*math.pi/7;tube([(FX+.62*math.cos(a),FY+.62*math.sin(a),.06),(FX+.05*math.cos(a+2),FY+.05*math.sin(a+2),.72)],.105,wd,res=4)
 for i in range(12):a=i*2*math.pi/12;rock(FX+.92*math.cos(a),FY+.84*math.sin(a),.05,.22,.2,.17,B[0],seed=i+90,amp=.3,sub=3)
 cam=persp((0,-15.5,4.7),(0,0,2.7),38);r=sc.render;r.resolution_x=1920;r.resolution_y=1340;cam.data.shift_y=130/1920;bpy.context.view_layer.update()
 def pr(x,y,z):v=wcv(sc,cam,Vector((x,y,z)));return [round(v.x,4),round(1-v.y,4)]
-info=dict(fire=pr(FX,FY,.12),dog=pr(1.75,-1.9,.02),mid=pr(0,5.2,CZ),rad=round(pr(3.3,5.2,CZ)[0]-pr(0,5.2,CZ)[0],4),unit=round(pr(.5,FY,0)[0]-pr(-.5,FY,0)[0],4));json.dump(info,open('r5/mouth.json','w'));print(info)
+pg3=lambda x,z:pr(*(bk.matrix_world@Vector((x,-.08,z))));info=dict(page=[pg3(.04,BH),pg3(BW+.03,BH),pg3(.04,0),pg3(BW+.03,0)],fire=pr(FX,FY,.12),dog=pr(1.75,-1.9,.02),mid=pr(0,5.2,CZ),rad=round(pr(3.3,5.2,CZ)[0]-pr(0,5.2,CZ)[0],4),unit=round(pr(.5,FY,0)[0]-pr(-.5,FY,0)[0],4));json.dump(info,open('r5/mouth.json','w'));print(info)
 def lights(m):
     for o in [o for o in bpy.data.objects if o.type=='LIGHT']:bpy.data.objects.remove(o,do_unlink=True)
     if m=='A':area((0,9.5,5.5),(0,0,1.5),6,4200,'#FFFFFF');area((0,-9,9),(0,1,2.5),8,700,'#D9D2FF');area((-7,-5,6),(0,2,2),5,420,'#E8C8FF');world('#8078D0',.42)
     else:point((FX,FY-.1,1.0),900,'#FF8A3A',.35);point((FX,FY-.6,1.9),420,'#FFB070',.6);world('#000000',0)
-for m in modes:lights(m);render(f'r5/mouth_{m}.png',int(1920*q),int(1340*q),int(10+10*q))
+paper=next(n for n in pg.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'];light=paper.links[0].from_socket if paper.links else None;day=tuple(paper.default_value)
+def dim(on):   # beside the fire the paper would be all white, and the photo on it too
+    if light:
+        for l in list(paper.links):pg.node_tree.links.remove(l)
+    paper.default_value=(.20,.17,.13,1) if on else day
+    if light and not on:pg.node_tree.links.new(light,paper)
+for m in modes:dim(m=='B');lights(m);render(f'r5/mouth_{m}.png',int(1920*q),int(1340*q),int(10+10*q))
 print('OKMOUTH')

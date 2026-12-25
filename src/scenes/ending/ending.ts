@@ -169,8 +169,9 @@ export function drawEnding(dt: number, time: number) {
 function look(dt: number, time: number, w: number, h: number, density: number): EndingView {
   const cave = load('mouth-a');
   const ratio = cave.naturalHeight / cave.naturalWidth;
-  const pw = small() ? Math.max(w, 640 / ratio) : Math.max(w, h / ratio);
-  const picture = { x: (w - pw) / 2 - pointer.tiltX * 8, y: h - pw * ratio, w: pw, h: pw * ratio };
+  // A phone shows the middle of it, from the book to the shiba.
+  const pw = small() ? Math.max(w, Math.min(640 / ratio, w / 0.45)) : Math.max(w, h / ratio);
+  const picture = { x: (w - pw) / 2 + (small() ? pw * 0.027 : 0) - pointer.tiltX * 8, y: h - pw * ratio, w: pw, h: pw * ratio };
   const at = ([x, y]: Point) => ({ x: picture.x + x * picture.w, y: picture.y + y * picture.h });
   const dog = { ...at(DOG), unit: UNIT * pw * 1.08 };
   camper = { x: dog.x, y: dog.y, size: dog.unit };
