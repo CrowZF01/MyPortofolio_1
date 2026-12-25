@@ -41,7 +41,7 @@
       <a class="l" href="#road">Road</a>
       <a class="l" href="#part">Participation</a>
       <a class="l" href="#end">Contact</a>
-      <a class="cv" href="#end">CV</a>
+      <a class="cv" href="#end" hidden>CV</a>
       <span class="bar"><i id="bar"></i></span>
     </nav>
 
@@ -120,18 +120,13 @@
       </section>
 
       <section id="part" class="gut" aria-label="Participation">
-        <div class="alb">
-          <div class="pg">
-            <h2>Taken part in</h2>
-            <p>Events, teams and competitions. Pick a photo to read more.</p>
-            <div id="evs"></div>
-          </div>
-          <div class="pg">
-            <h2>Certificates</h2>
-            <p>What I have studied for.</p>
-            <div id="ces"></div>
-          </div>
+        <div class="alb" role="group" aria-label="Photo album"></div>
+        <div class="turn">
+          <button type="button" class="btn" id="pback" aria-label="Previous page"><i aria-hidden="true">‹</i><span>Previous</span></button>
+          <div id="marks"></div>
+          <button type="button" class="btn" id="pnext" aria-label="Next page"><span>Next</span><i aria-hidden="true">›</i></button>
         </div>
+        <p id="pages" class="hush" role="status"></p>
       </section>
     </main>
 

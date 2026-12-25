@@ -21,14 +21,17 @@ const petButton = section.querySelector<HTMLElement>('#pet')!;
 const speech = section.querySelector<HTMLElement>('#say')!;
 track(section);
 
-const button = (text: string, url: string, main = false) =>
-  `<a class="btn ${main ? 'p' : ''}" href="${url || '#end'}">${text}</a>`;
+const cv = CV && `${import.meta.env.BASE_URL}${CV}`;
 section.querySelector('#write')!.innerHTML =
-  button(EMAIL || 'your-email@example.com', EMAIL && `mailto:${EMAIL}`, true) +
-  button('Download CV', CV && `${import.meta.env.BASE_URL}${CV}`);
+  `<a class="btn p" href="mailto:${EMAIL}">${EMAIL}</a>` + (cv && `<a class="btn" href="${cv}">Download CV</a>`);
 section.querySelector('#elsewhere')!.innerHTML = ELSEWHERE.map(
-  ({ name, url }) => `<li><a href="${url || '#end'}">${name}</a></li>`,
+  ({ name, url }) => `<li><a href="${url}" target="_blank" rel="noopener">${name}</a></li>`,
 ).join('');
+if (cv) {
+  const link = document.querySelector<HTMLAnchorElement>('.nav .cv')!;
+  link.href = cv;
+  link.hidden = false;
+}
 
 /** Places on the picture of the cave, as fractions of its width and height. */
 const FIRE: Point = [0.4741, 0.8912];

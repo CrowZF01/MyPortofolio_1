@@ -2,7 +2,7 @@ export interface Photo {
   title: string;
   /** Under the title: your role and the date, or the year of a certificate. */
   when: string;
-  /** Read when the photo is opened. */
+  /** Under it on the page. A long one is cut there and can be read whole when the photo is opened. */
   text: string;
   /** Name of the file in public/img/album, for example 'hackathon.jpg'. Left out, a blank photo is shown. */
   photo?: string;
@@ -13,7 +13,7 @@ export interface Photo {
  *   { title: 'Hackathon', when: 'Frontend, May 2026', text: 'What I did.', photo: 'hackathon.jpg' },
  */
 
-/** Left page. The first one is shown large. */
+/** Every page of the album holds one of these, all in the same size. Photos of 4:3 fit best; others are cut to it. */
 export const EVENTS: Photo[] = [
   {
     title: 'Your event',
@@ -24,7 +24,7 @@ export const EVENTS: Photo[] = [
   { title: 'Your event', when: 'Role, month and year', text: 'What you did there.' },
 ];
 
-/** Right page. */
+/** These come after the events. */
 export const CERTIFICATES: Photo[] = [
   { title: 'Google Gemini', when: 'Certificate, year', text: 'What the course or exam covered.' },
   { title: 'Azure AI', when: 'Certificate, year', text: 'What the course or exam covered.' },

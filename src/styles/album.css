@@ -1,19 +1,24 @@
 /* participation: a photo album, and one photo seen large */
 #part {
+  /* Room for the shiba above the book, and the size of one page. All pages are the same. */
+  --gut: max(4vw, 20px);
+  --head: max(36.4vh, 252px);
+  --page: min(max(390px, 100vh - var(--head) + 5vh - 92px), 620px, (100vw - 2 * var(--gut) - 28px) / 2);
   position: relative;
-  padding-block: max(38vh, 310px) 16vh;
+  padding-block: var(--head) 12vh;
 }
 
 .alb {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-  max-width: 1240px;
+  width: calc(var(--page) * 2 + 28px);
+  height: calc(var(--page) + 28px);
   margin-inline: auto;
-  padding: 14px;
   background: #5B2C6E;
   color: #33244A;
   box-shadow: 0 26px 60px rgba(30, 16, 80, .5);
+  perspective: 2400px;
+  touch-action: pan-y;
+  cursor: pointer;
 }
 
 .alb::before {
@@ -25,87 +30,111 @@
 }
 
 .pg {
-  position: relative;
-  padding: 40px 44px 48px;
+  position: absolute;
+  top: 14px;
+  width: var(--page);
+  height: var(--page);
+  container-type: size;
+  overflow: hidden;
   background: linear-gradient(90deg, #F6E6C6 78%, #D9BB8C);
 }
 
-.pg+.pg {
-  background: linear-gradient(270deg, #F6E6C6 74%, #D3B383);
+.pg.l {
+  left: 14px;
 }
 
-.pg h2 {
-  font: 700 clamp(44px, 4.4vw, 62px)/1 'Caveat', cursive;
+.pg.r {
+  left: calc(50%);
+  background: linear-gradient(270deg, #F6E6C6 78%, #D3B383);
 }
 
-.pg>p {
-  margin: 4px 0 28px;
-  font-size: 18px;
-  color: #5A4668;
+/* the other pages, seen from the side */
+.alb>.pg.l {
+  box-shadow: calc(var(--before) * -1) 0 #EAD5AC, calc(var(--before) * -1 - 1px) 0 #B9935F;
 }
 
-#evs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 30px 28px;
+.alb>.pg.r {
+  box-shadow: var(--after) 0 #EAD5AC, calc(var(--after) + 1px) 0 #B9935F;
 }
 
-#evs .po:first-child {
-  grid-column: 1/-1;
+.leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
-#ces {
-  display: grid;
-  gap: 34px;
+.leaf .pg {
+  left: 0;
+  backface-visibility: hidden;
+}
+
+.leaf .pg.l {
+  transform: rotateY(180deg);
+}
+
+.leaf .pg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #2E1648;
+  opacity: var(--dark, 0);
+}
+
+/* What is on a page grows with it, so every page looks the same on every screen. */
+.chap {
+  position: absolute;
+  top: 4.4cqh;
+  left: 17.5cqw;
+  margin: 0;
+  font: 700 max(22px, 7cqh)/1 'Caveat', cursive;
+  color: #7A4A78;
 }
 
 .po {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 12px 12px 16px;
+  position: absolute;
+  top: 14.5cqh;
+  left: 50%;
+  width: 65cqw;
+  margin-left: -32.5cqw;
+  padding: 1.8cqh 1.8cqh 2cqh;
   border: 0;
   background: #FFFBF0;
   color: #33244A;
   text-align: left;
   box-shadow: 0 8px 16px rgba(70, 40, 20, .32);
-  transform: rotate(-1.3deg);
+  transform: rotate(-.8deg);
   transition: transform .16s;
 }
 
-.po:nth-child(even) {
-  transform: rotate(1.6deg);
-}
-
-#evs .po:first-child {
-  transform: rotate(.6deg);
+.pg.r .po {
+  transform: rotate(.8deg);
 }
 
 .po:hover,
 .po:focus-visible {
-  transform: rotate(0) scale(1.02);
+  transform: rotate(0) scale(1.015);
 }
 
 .po::before {
   content: '';
   position: absolute;
   z-index: 1;
-  top: -13px;
+  top: -11px;
   left: 50%;
   width: 104px;
-  height: 27px;
+  height: 25px;
   margin-left: -52px;
   background: rgba(255, 150, 170, .82);
   transform: rotate(-3deg);
 }
 
-.po:nth-child(2)::before {
+.pg.r .po::before {
   background: rgba(120, 190, 255, .85);
-}
-
-.po:nth-child(3)::before,
-#ces .po:first-child::before {
-  background: rgba(190, 150, 255, .85);
 }
 
 .po .fr {
@@ -115,12 +144,106 @@
   background: #3E36A8;
 }
 
-#evs .po:first-child .fr {
-  aspect-ratio: 2/1;
+.po b,
+.po small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-#ces .fr {
-  aspect-ratio: 1.55;
+.po b {
+  margin-top: 1.4cqh;
+  font: 700 max(23px, 6.2cqh)/1.05 'Caveat', cursive;
+}
+
+.po small {
+  font-size: max(14px, 3cqh);
+  color: #5A4668;
+}
+
+.story {
+  position: absolute;
+  top: 80.5cqh;
+  left: 17.5cqw;
+  right: 17.5cqw;
+  margin: 0;
+  font-size: max(14px, 3cqh);
+  line-height: 1.3;
+  color: #4A3660;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.folio {
+  position: absolute;
+  right: 5cqw;
+  bottom: 3.4cqh;
+  font: 700 max(20px, 5cqh)/1 'Caveat', cursive;
+  color: #7A4A78;
+}
+
+.pg.l .folio {
+  right: auto;
+  left: 5cqw;
+}
+
+.unwritten {
+  position: absolute;
+  inset: 40cqh 12cqw auto;
+  margin: 0;
+  text-align: center;
+  font: 700 max(26px, 7cqh)/1.1 'Caveat', cursive;
+  color: #7A4A78;
+}
+
+.turn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(var(--page) * 2 + 28px);
+  margin: 16px auto 0;
+}
+
+.turn .btn i {
+  display: none;
+  font: 400 34px/.8 var(--b);
+}
+
+.turn .btn:disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+
+#marks {
+  display: flex;
+  gap: 8px;
+}
+
+#marks button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: rgba(23, 18, 74, .78);
+  color: var(--soft);
+  font: 600 16px var(--b);
+}
+
+#marks button[aria-current=true] {
+  background: var(--rune);
+  color: #17124A;
+}
+
+.hush {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .fr img {
@@ -148,27 +271,14 @@
 
 .no em {
   position: absolute;
-  left: 12px;
+  left: 10px;
   top: 10px;
-  padding: 3px 10px;
+  padding: 2px 9px;
   background: #FFFBF0;
   color: #33244A;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
-}
-
-.po b {
-  display: block;
-  margin-top: 12px;
-  font: 700 31px/1 'Caveat', cursive;
-}
-
-.po small {
-  display: block;
-  margin-top: 4px;
-  font-size: 16px;
-  color: #5A4668;
 }
 
 #big {
@@ -220,45 +330,81 @@
 
 @media (max-width: 820px) {
   #part {
-    padding-block: 210px 90px;
+    --head: 210px;
+    --page: min(100vw - 2 * var(--gut) - 18px, 520px);
+    --tall: calc(var(--page) * 1.32);
+    padding-bottom: 90px;
   }
 
   .alb {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 9px;
+    width: calc(var(--page) + 18px);
+    height: calc(var(--tall) + 18px);
   }
 
-  .pg,
-  .pg+.pg {
-    padding: 30px 20px 36px;
-    background: #F6E6C6;
+  .pg {
+    top: 9px;
+    height: var(--tall);
   }
 
-  .pg+.pg {
-    border-top: 2px dashed #CDAA78;
+  .alb>.pg.l {
+    display: none;
   }
 
-  #evs {
-    gap: 28px 16px;
+  .pg.r {
+    left: 9px;
+    background: linear-gradient(270deg, #F6E6C6 90%, #D9BB8C);
   }
 
-  .po b {
-    font-size: 26px;
+  .leaf {
+    left: 9px;
+    width: var(--page);
   }
 
-  .po small {
-    font-size: 14px;
+  .leaf .pg.r {
+    left: 0;
   }
 
   .po {
-    padding: 8px 8px 12px;
+    top: 13cqh;
+    width: 84cqw;
+    margin-left: -42cqw;
+    padding: 9px 9px 10px;
   }
 
-  .no em {
-    font-size: 13px;
-    left: 6px;
-    top: 6px;
-    padding: 2px 7px;
+  .story {
+    top: 77cqh;
+    left: 8cqw;
+    right: 14cqw;
+    font-size: 15px;
+    -webkit-line-clamp: 3;
+  }
+
+  .chap {
+    left: 8cqw;
+  }
+
+  .turn .btn {
+    width: 56px;
+    padding: 0;
+  }
+
+  .turn .btn i {
+    display: inline;
+  }
+
+  .turn .btn span {
+    display: none;
+  }
+
+  .turn,
+  #marks {
+    gap: 6px;
+  }
+
+  #marks button {
+    padding: 0 12px;
+    font-size: 15px;
+    white-space: nowrap;
   }
 
   #big .btn {
