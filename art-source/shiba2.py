@@ -32,7 +32,7 @@ def shiba2(M,P,par):
         for d in(-.045,.045):ball(d,-.2,-.33,.03,.04,.05,M['cr'],par=L,seg=16)
     ball(0,.02,.62,.27,.25,.33,M['ct'],par=R);ball(0,-.13,.66,.18,.15,.25,M['cr'],par=R)
     if g("tail"):tail(M,R,g("wag"))
-    # cloak with leaf shaped hem; P['cloak']: its points, already hung around his body, hands and scabbard (fit.py)
+    # cloak with leaf shaped hem
     n=90;rows=9;vs=[];fs=[];sh=g('shear');fl=g('flare');ph=g('ph')
     for j in range(rows):
         t=j/(rows-1);r=.17+.31*t**.8+fl*t*t*.34;z=.94-.62*t+fl*t*t*.42
@@ -43,8 +43,6 @@ def shiba2(M,P,par):
             vs.append((x,y,zz))
     for j in range(rows-1):
         for i in range(n):fs.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
-    if P.get('cloak') is not None:
-        G=P['cloak'];rows,n=len(G),len(G[0]);vs=[tuple(map(float,p)) for l in G for p in l];fs=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(rows-1) for i in range(n)]
     me=bpy.data.meshes.new('ck');me.from_pydata(vs,[],fs);me.update();o=link(bpy.data.objects.new('ck',me),M['ck'],R);o.data.materials.append(M['ck2']);smooth(o);s=o.modifiers.new('s','SOLIDIFY');s.thickness=.028;s.material_offset=1;s.offset=-1
     # collar and scarf tails
     tor(0,-.01,.93,.245,.085,M['sf'],par=R);tor(0,-.03,.85,.275,.07,M['sf'],par=R)
@@ -53,7 +51,6 @@ def shiba2(M,P,par):
         pts=[]
         for i in range(26):
             t=i/25;pts.append((.10-.18*q+.05*math.sin(ph+t*5+q),.24+sd[0]*t*(1-.22*q),.90+sd[1]*t+.10*math.sin(ph-t*6.5+q*1.3)*t**.7-.06*q))
-        if P.get('tails') is not None:pts=[tuple(map(float,p)) for p in P['tails'][q]]
         vs=[];fs=[]
         for i,(x,y,z) in enumerate(pts):
             t=i/25;w=.075+.075*t;tw=math.sin(ph-t*4+q)*.5;vs+=[(x-w*math.sin(tw),y,z-w*math.cos(tw)),(x+w*math.sin(tw),y,z+w*math.cos(tw))]
@@ -76,24 +73,12 @@ def shiba2(M,P,par):
     ball(0,-.40,.165,.150,.19,.118,M['cr'],par=H);ball(0,-.45,.085,.09,.11,.05,M['cr'],par=H);ball(0,-.575,.215,.064,.045,.046,M['ink'],par=H)
     tube([(0,-.592,.185),(0,-.592,.14)],.0095,M['ink'],H);
     for s in(-1,1):tube([(0,-.590,.14),(s*.03,-.585,.118),(s*.07,-.568,.118),(s*.10,-.535,.142)],.0105,M['ink'],H)
-    # short sleeves, so that an arm comes out of the cloak instead of through it. An arm that reaches gets longer, hardly thicker.
-    def arm(par,p,r,hand,hs,k):
-        t=k**.4;p=[tuple(c*k for c in q) for q in p];tube(p,r*t,M['ct'],par,res=6);ball(*(c*k for c in hand),*(c*t for c in hs),M['cr'],par=par)
-        a=Vector(p[0]);d=(Vector(p[1])-a).normalized();L=.21;r*=t;ball(*(a-d*.01),r*1.25,r*1.25,r*1.2,M['ck'],par=par,seg=32);u=d.orthogonal().normalized();w=d.cross(u);vs=[];fs=[];m=36
-        rings=[(0,1.2),(.35,1.36),(.7,1.5),(1.0,1.66),(1.0,1.5),(.6,1.3)]
-        for t,g in rings:
-            for i in range(m):
-                e=2*math.pi*i/m;vs.append(a+d*(L*t)+(u*math.cos(e)+w*math.sin(e))*r*g)
-        for j in range(len(rings)-1):
-            for i in range(m):fs.append((j*m+i,(j+1)*m+i,(j+1)*m+(i+1)%m,j*m+(i+1)%m))
-        me=bpy.data.meshes.new('sl');me.from_pydata([tuple(v) for v in vs],[],fs);me.update();o=link(bpy.data.objects.new('sl',me),M['ck'],par);o.data.materials.append(M['ck2']);smooth(o)
-        for f in me.polygons:f.material_index=1 if f.index>=3*m else 0
     # sword arm
-    A=empty(-.24,-.10,.80,par=R);A.rotation_euler=g('arm',(0,0,0));k=1+g('reachA');arm(A,[(0,0,0),(-.05,-.16,-.12),(-.05,-.34,-.16)],.075,(-.05,-.38,-.16),(.095,.1,.09),k)
+    A=empty(-.24,-.10,.80,par=R);A.rotation_euler=g('arm',(0,0,0));A.scale=(1+g('reachA'),)*3;tube([(0,0,0),(-.05,-.16,-.12),(-.05,-.34,-.16)],.075,M['ct'],A,res=6);ball(-.05,-.38,-.16,.095,.1,.09,M['cr'],par=A)
     if not P.get('nosword'):
-        W=empty(-.05*k,-.40*k,-.16*k,par=A);W.rotation_euler=g('sword',(0,0,0));K=empty(.27,0,0,par=W,s=.47);(P['wf'](K) if P.get('wf') else blade(M['sl'],M['go'],M['ru'],M['gp'],M['rb'],K))
-    B2=empty(.23,-.10,.78,par=R);B2.rotation_euler=g('arm2',(.2,0,0));k2=1+g('reach');arm(B2,[(0,0,0),(.05,-.12,-.12),(.02,-.24,-.18)],.07,(.02,-.27,-.18),(.09,.09,.085),k2)
-    HANDS[:]=[(A,(-.05*k,-.42*k,-.16*k)),(B2,(.02*k2,-.33*k2,-.18*k2))]
+        W=empty(-.05,-.40,-.16,par=A);W.rotation_euler=g('sword',(0,0,0));K=empty(.27,0,0,par=W,s=.47);(P['wf'](K) if P.get('wf') else blade(M['sl'],M['go'],M['ru'],M['gp'],M['rb'],K))
+    B2=empty(.23,-.10,.78,par=R);B2.rotation_euler=g('arm2',(.2,0,0));B2.scale=(1+g('reach'),)*3;tube([(0,0,0),(.05,-.12,-.12),(.02,-.24,-.18)],.07,M['ct'],B2,res=6);ball(.02,-.27,-.18,.09,.09,.085,M['cr'],par=B2)
+    HANDS[:]=[(A,(-.05,-.42,-.16)),(B2,(.02,-.33,-.18))]
     return R
 HANDS=[]
 T=2*math.pi;rad=math.radians

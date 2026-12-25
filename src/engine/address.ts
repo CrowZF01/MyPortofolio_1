@@ -3,6 +3,10 @@
  * l/<name>.avif for a wide window and s/<name>.avif for a phone. The .webp itself is for old browsers,
  * and for pictures that have no copies yet.
  */
+/** The mark behind each address, see vite.config.ts. */
+declare const __PICTURES__: Record<string, string>;
+const mark = (name: string) => (__PICTURES__[name] ? `?v=${__PICTURES__[name]}` : '');
+
 const BASE = `${import.meta.env.BASE_URL}img/`;
 
 /** One white pixel. A browser that can open it can open the light copies. */
@@ -15,13 +19,13 @@ async function opensAvif() {
 }
 const copies = (await opensAvif()) ? (innerWidth <= 820 ? 's/' : 'l/') : null;
 
-export const plainAddress = (name: string) => `${BASE}${name}.webp`;
-export const address = (name: string) => (copies ? `${BASE}${copies}${name}.avif` : plainAddress(name));
+export const plainAddress = (name: string) => `${BASE}${name}.webp${mark(name)}`;
+export const address = (name: string) => (copies ? `${BASE}${copies}${name}.avif${mark(name)}` : plainAddress(name));
 
 /** For a picture in the page: without its light copy it takes the .webp after all. */
 function useWebp(image: HTMLImageElement) {
   image.parentElement?.querySelectorAll(':scope > source').forEach((source) => source.remove());
-  if (image.src.endsWith('.avif')) image.src = image.src.replace(/\/[sl]\/([^/]+)\.avif$/, '/$1.webp');
+  if (image.src.includes('.avif')) image.src = image.src.replace(/\/[sl]\/([^/]+)\.avif/, '/$1.webp');
 }
 addEventListener('error', (e) => e.target instanceof HTMLImageElement && e.target.isConnected && useWebp(e.target), true);
 // Those that failed before this file was here.
