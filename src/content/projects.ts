@@ -79,7 +79,7 @@ export const PROJECTS: Project[] = [
     resultText: 'spells from four elements, in ten minutes against four bosses. Nothing to install.',
     problem: 'Four elements alone get dull fast, and a long list of spells is hard to remember.',
     decision: 'One rule makes every spell: add up to three elements, in any order, then cast.',
-    part: 'The 3D version. It began as a 2D game, built with two teammates.',
+    part: 'It began as a 2D game made with my group. I rebuilt it in 3D on my own.',
     builtWith: 'JavaScript and three.js, with patterns after the carvings of Toraja',
     links: [
       { text: 'Play Passura', url: 'https://passura-phi.vercel.app' },

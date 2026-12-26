@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 /** Links with a picture need a full address. Vercel tells us which one the site has; elsewhere this one is used. */
-const site = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'felix-portofolio-teal.vercel.app'}`;
+const site = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'felix-portofolio-web.vercel.app'}`;
 
 /**
  * A short mark of what is in each picture, put behind its address: a-idle.avif?v=3f2a91bc. A changed picture has
