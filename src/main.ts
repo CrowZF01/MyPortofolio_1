@@ -14,9 +14,10 @@ import { drawButterfly, hint } from './engine/butterfly';
 import { cutAir, drawDust, drawHits, hitting } from './engine/effects';
 import { still } from './engine/maths';
 import { updatePointer } from './engine/pointer';
-import { progress, track, updateScroll } from './engine/scroll';
+import { updateScroll } from './engine/scroll';
 import { drawSky } from './engine/sky';
 import { front, frontCanvas, pace, resize, small, stage, stageCanvas, view, world } from './engine/view';
+import { markPlace, menuOpen, swayNav } from './nav';
 import { albumArrived, albumOpen, albumSpot, albumWantsShiba, drawAlbumWorld, inAlbum } from './scenes/album';
 import { camperInWindow, drawEnding, endingArrived, endingReady, inEnding } from './scenes/ending/ending';
 import {
@@ -57,18 +58,13 @@ import { fetchTheRest } from './shiba/sheets';
 import { attackOnClick, drawShiba, shibaPose } from './shiba/shiba';
 import { headingTo, leaping, resetTravel, travel } from './shiba/travel';
 
-const page = document.body;
-const bar = document.querySelector<HTMLElement>('#bar')!;
-track(page);
-
-const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav a.l')];
 type Place = 'hero' | 'arm' | 'room' | 'road' | 'part' | 'end';
 let place: Place | '' = '';
 function enter(next: Place) {
   if (next === place) return;
   if (place === 'hero' && next === 'arm') touchDown();
   place = next;
-  links.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${place}`)));
+  markPlace(place);
 }
 
 function placeNow(): Place {
@@ -80,7 +76,7 @@ function placeNow(): Place {
 }
 
 /** Something lies over the page, so the page itself does not answer to clicks. */
-const covered = () => detailsOpen() || albumOpen();
+const covered = () => detailsOpen() || albumOpen() || menuOpen();
 
 let last = performance.now();
 let frontEmpty = false;
@@ -94,7 +90,10 @@ function frame(now: number) {
   const time = still ? 0 : now;
   updateScroll(dt);
   updatePointer(dt);
-  if (!detailsOpen()) drawPage(dt, time);
+  if (!detailsOpen()) {
+    drawPage(dt, time);
+    swayNav(dt);
+  }
 
   // A phone has no butterfly, so the front layer is mostly empty there. Then it is not shown at all.
   const empty = small() && !hitting() && !teleporting();
@@ -145,8 +144,6 @@ function drawPage(dt: number, time: number) {
   } else drawPageStage(dt);
 
   drawEnding(dt, time);
-
-  bar.style.transform = `scaleX(${progress(page)})`;
 }
 
 /** The shiba's spots after the opening, in page order. */
