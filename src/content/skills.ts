@@ -25,7 +25,7 @@ export const SKILLS: Skill[] = [
   {
     name: 'Web',
     line: 'Sites and web apps that people actually use.',
-    tools: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'PHP'],
+    tools: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'three.js'],
     proof: [
       {
         project: 'acrolia',
@@ -40,10 +40,10 @@ export const SKILLS: Skill[] = [
         tools: 'JavaScript',
       },
       {
-        project: 'vlr-agent',
-        text: 'Next.js site, live',
-        made: 'The site around the model: pick a map, and the agents to take next appear.',
-        tools: 'Next.js',
+        project: 'passura',
+        text: '3D game in the browser',
+        made: '34 spells and four bosses, with nothing to install. A 2D group game that I rebuilt in 3D on my own.',
+        tools: 'JavaScript, three.js',
       },
     ],
     also: 'Also a crowdfunding site in PHP and MySQL, built in a team.',
