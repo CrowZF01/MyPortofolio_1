@@ -2,7 +2,7 @@ import { addArc, addDust, addFlash, addFountain, addSparks, crescent, SWORD_BLUE
 import { clamp, smooth } from '../engine/maths';
 
 /** His own sword, and one weapon for every project. Each has three ways of attacking. */
-export type Weapon = 'sword' | 'shard' | 'coin' | 'key' | 'scissors' | 'candle' | 'fork';
+export type Weapon = 'sword' | 'shard' | 'coin' | 'key' | 'scissors' | 'candle' | 'fork' | 'staff';
 
 /** Where the attack happens: his feet, one model unit in pixels, and the weapon's colour. */
 interface Hit { x: number; y: number; size: number; colour: string }
@@ -195,6 +195,36 @@ const pillar = (hit: Hit) => {
   fountain(hit);
 };
 
+/** Fire, water, earth and lightning fly out side by side. */
+const ELEMENTS = ['#FF6A2E', '#3FA9FF', '#F0B03E', '#B58CFF'];
+const elements = ({ x, y, size }: Hit) => {
+  const from = x + size * 1.7;
+  const cy = y - size * 0.95;
+  addFlash(0.46, (c, done) => {
+    const gone = 1 - (1 - done) ** 2;
+    c.globalAlpha = 1 - smooth(0.6, 1, done);
+    ELEMENTS.forEach((colour, i) => {
+      const angle = (i - 1.5) * 0.3;
+      const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+      const head = size * (0.3 + 2.4 * gone);
+      const tail = Math.max(0, head - size * 1.3 * (1 - done));
+      const r = size * 0.17 * (1 - done * 0.4);
+      c.fillStyle = colour;
+      c.beginPath();
+      c.moveTo(from + dx * tail, cy + dy * tail);
+      c.lineTo(from + dx * head - dy * r, cy + dy * head + dx * r);
+      c.arc(from + dx * head, cy + dy * head, r, angle + 1.57, angle - 1.57, true);
+      c.fill();
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(from + dx * head, cy + dy * head, r * 0.5, 0, 6.3);
+      c.fill();
+    });
+    c.globalAlpha = 1;
+  });
+  for (const colour of ELEMENTS) addSparks(from + size * 0.4, cy, 6, 420, colour);
+};
+
 /** The first attack of every weapon is its own; the pictures of the other two are a-<weapon>-b and -c. */
 export const WEAPONS: Record<Weapon, { colour: string; attacks: [Attack, Attack, Attack] }> = {
   sword: {
@@ -251,6 +281,14 @@ export const WEAPONS: Record<Weapon, { colour: string; attacks: [Attack, Attack,
       { length: 0.78, hits: [[2, stab], [6.6, cutUp]] },
       { length: 0.88, hits: [[5.8, cutDown], [7, slam], [7, fountain]] },
       { length: 0.95, hits: [[3, lunge], [6, burst]] },
+    ],
+  },
+  staff: {
+    colour: '#B58CFF',
+    attacks: [
+      { length: 0.86, hits: [[5.8, elements]] },
+      { length: 0.95, hits: [[8.6, pillar], [8.6, elements]] },
+      { length: 0.92, hits: [[2.5, spin], [6.8, burst]] },
     ],
   },
 };

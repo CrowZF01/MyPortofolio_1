@@ -29,7 +29,7 @@ def crystal(P,x,z,h,m,y=-.3,a=0):
 def draw(k):
     clear();P=pal();cam=None
     if k.startswith('w-'):
-        M=mats();retint(M);W=wm(M);e=empty(0,0,0,0,.47);WE[k[2:]](W,e);e.rotation_euler=(0,-PI/2,0);cam=(0,.8,3.4,800,800) if k!='w-key' else (0,.65,3.91,920,920)
+        M=mats();retint(M);W=wm(M);e=empty(0,0,0,0,.47);WE[k[2:]](W,e);e.rotation_euler=(0,-PI/2,0);cam=(0,.8,3.4,800,800) if k not in('w-key','w-staff') else (0,.65,3.91,920,920) if k=='w-key' else (0,.74,3.4,800,800)
     if k in('ws-niche','ws-empty'):
         W0,H0=1.9,3.9
         plate([lancet(W0+.36,H0-1.1,H0+.12),lancet(W0-.34,H0-1.25,H0-.28)],.45,P['st'],y=0,bevel=.05)

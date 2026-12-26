@@ -103,4 +103,26 @@ def w_fork(W,par,s=1):
     for i in range(5):
         a=i*2*math.pi/5;o=ball(-1.2+.02,.15*math.cos(a),.15*math.sin(a),.05,.11,.06,W['leaf2'],par=e,seg=14)
     return e
-WE={'fork':w_fork,'ears':w_ears,'shard':w_shard,'coin':w_coin,'key':w_key,'scissors':w_scissors,'candle':w_candle}
+def curve(p,k=6):
+    q=[p[0]]+p+[p[-1]]
+    return [tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3) for a,b,c,d in zip(*q[i:i+4])) for i in range(len(p)-1) for t in [j/k for j in range(k)]]+[p[-1]]
+def w_staff(W,par,s=1):
+    """wizard's staff: Passura. Buffalo horns, bands of carving and an orb for each of the four elements"""
+    for n,c in(('pblack','#2A1E22'),('pred','#D8402B'),('pyel','#F5B83D'),('pcream','#FBE8C6'),('fire','#FF6A2E'),('water','#3FA9FF'),('earth','#F0B03E'),('volt','#A878FF')):
+        if n not in W:W[n]=mat('s'+n,c,.4,fog=N0) if n[0]=='p' else mat('s'+n,c,.2,em=c,es=1.6,fog=N0)
+    e=empty(0,0,0,0,s,par);cyl(1.0,0,0,.095,4.9,W['pblack'],rot=(0,math.pi/2,0),par=e)
+    for i in range(6):tor(-.38-.13*i,0,0,.108,.026,W[('pred','pyel')[i%2]],rot=(0,math.pi/2+.35,0),par=e,seg=20)
+    for x,m in((.28,'pyel'),(.42,'pred'),(1.55,'pyel'),(1.68,'pcream'),(1.81,'pred'),(2.55,'pyel')):tor(x,0,0,.12,.045,W[m],rot=(0,math.pi/2,0),par=e,seg=24)
+    # carved plate: black, red diamond, yellow heart
+    flat([(2.6,.12),(2.95,.5),(3.4,.42),(3.4,-.42),(2.95,-.5),(2.6,-.12)],.24,W['pblack'],e)
+    flat([(2.68,0),(3.0,.36),(3.32,0),(3.0,-.36)],.30,W['pred'],e);flat([(2.86,0),(3.0,.17),(3.14,0),(3.0,-.17)],.35,W['pyel'],e)
+    for sg in(-1,1):  # horns
+        tube(curve([(3.12,0,sg*.34),(3.12,0,sg*.78),(3.42,0,sg*1.1),(3.95,0,sg*1.12),(4.45,0,sg*.86),(4.72,0,sg*.62)]),.19,W['pcream'],e,taper=lambda t:1.05-.93*t**1.4)
+        tor(3.14,0,sg*.62,.2,.05,W['pyel'],rot=(0,0,0),par=e,seg=24)
+    ball(3.98,0,0,.42,.42,.42,W['volt'],par=e);ball(3.86,-.3,.16,.12,.1,.12,W['pcream'],par=e,seg=20)
+    ph=FLOAT[0]*2*math.pi
+    for i,(m,x,z) in enumerate((('fire',2.35,.74),('water',4.78,0),('earth',2.35,-.74))):
+        ball(x+.05*math.cos(ph+i*2.1),0,z+.07*math.sin(ph+i*2.1),.21,.21,.21,W[m],par=e);ball(x-.05,-.17,z+.07,.05,.045,.05,W['pcream'],par=e,seg=14)
+    flat([(-1.42,.12),(-1.62,.2),(-1.86,0),(-1.62,-.2),(-1.42,-.12)],.16,W['pred'],e);tor(-1.42,0,0,.12,.045,W['pyel'],rot=(0,math.pi/2,0),par=e,seg=24)
+    return e
+WE={'staff':w_staff,'fork':w_fork,'ears':w_ears,'shard':w_shard,'coin':w_coin,'key':w_key,'scissors':w_scissors,'candle':w_candle}

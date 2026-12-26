@@ -1,19 +1,19 @@
 # Trims every frame and puts each movement on one sheet; trims the things; writes atlas.js with all the measures.
 import json,glob,os,re,sys
 from PIL import Image
-CAM=dict(idle=(.35,1.05,4.4),run=(-.25,1.05,4.4),slash=(.55,1.45,7.2),idle2=(.35,.95,5.0),atkw=(.6,1.45,7.8),jump=(-.1,1.05,4.4),air=(.35,1.15,7.6),fly=(.35,1.5,8.1),atks=(.75,1.6,7.8),atk=(.75,1.25,7),atk2=(.75,1.3,8),camp=(-.25,1.75,5.8))
+CAM=dict(idle=(.35,1.05,4.4),run=(-.9,1.25,6.2),slash=(.25,1.35,8.2),idle2=(.35,.95,5.0),atkw=(.6,1.45,7.8),jump=(-.7,1.35,6.6),air=(.35,.9,8.4),fly=(.35,1.5,8.1),atks=(.75,1.6,7.8),atk=(.75,1.25,7),atk2=(.75,1.3,8),camp=(-.25,1.75,5.8))
 C={'idle':'idle','run':'run','slash':'slash','jump':'jump','dive':'air','sky':'air','fly':'fly','free-run':'run','free-grab':'jump'}
 N={'idle':16,'run':16,'slash':20,'jump':16,'dive':31,'sky':18,'fly':18,'free-run':16,'free-grab':12}
-for w in('shard','coin','key','scissors','candle','fork'):
+for w in('shard','coin','key','scissors','candle','fork','staff'):
     C[w+'-idle']='idle';N[w+'-idle']=16
     for v in('atk','b','c'):C[f'{w}-{v}']='atk' if v=='atk' else 'atk2';N[f'{w}-{v}']=20
 for v in 'bc':C['ears-'+v]='atk2';N['ears-'+v]=20
 for k,n in(('sit',24),('cast',16),('gust',16),('joy',20),('wave',20)):C['camp-'+k]='camp';N['camp-'+k]=n
 C['shard-atk']='atks';C['draw']='slash';N['draw']=16
-C['scissors-idle']=C['coin-idle']='idle2';C['key-atk']=C['coin-atk']='atkw'
-A={};tot=0;out='v21/img/'
+C['scissors-idle']=C['coin-idle']=C['staff-idle']='idle2';C['key-atk']=C['coin-atk']=C['staff-atk']='atkw'
+SRC=os.environ.get('OUT','r6');A={};tot=0;out='v21/img/'
 for n,c in C.items():
-    fs=[f'r6/{n}_{i:02d}.png' for i in range(N[n])]
+    fs=[f'{SRC}/{n}_{i:02d}.png' for i in range(N[n])]
     if not all(map(os.path.exists,fs)):print('wait',n);continue
     ims=[Image.open(f).convert('RGBA') for f in fs];W,H=ims[0].size;bb=[]
     for i in ims:
@@ -37,6 +37,7 @@ src=open('props21.py').read();P={};t2=0
 cams={m[0]:None for m in re.findall(r"if k=='([\w-]+)'",src)}
 def camof(k):
     if k=='w-key':return(0,.65,3.91,920,920)
+    if k=='w-staff':return(0,.74,3.4,800,800)
     if k.startswith('w-'):return(0,.8,3.4,800,800)
     if k in('ws-niche','ws-empty'):return(0,1.95,4.8,960,960)
     if k in('r-rock','r-rock2'):return(0,.1,3.9375,900,620)
